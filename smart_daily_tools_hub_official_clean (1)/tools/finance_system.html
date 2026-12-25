@@ -1,0 +1,563 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Personal Finance System</title>
+  <meta name="description" content="Complete system for monthly budgets, daily expenses, loans, and Zakat in multiple currencies locally." />
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #111b2e;
+      --card-2: #16233b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #132544, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 20px;
+    }
+    .brand { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn, select, input {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 13px; font-size: 14px; outline: none;
+    }
+    .btn { cursor: pointer; font-weight: 700; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none; color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn { padding: 10px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); color: var(--muted); font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .stat-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-size: 24px; font-weight: 800; }
+    .bar-wrap { width: 100%; height: 10px; background: rgba(148,163,184,0.15); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #0ea5e9); transition: width 0.3s; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: inherit; }
+    th { color: var(--muted); font-weight: 700; }
+    .hidden { display: none; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  </style>
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/finance_system.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand" data-t="title">Smart Personal Finance System</div>
+      <div class="actions">
+        <select id="currencySelect" aria-label="Currency">
+          <option value="USD">USD ($)</option>
+          <option value="SAR">SAR</option>
+          <option value="AED">AED</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="GBP">GBP (£)</option>
+        </select>
+        
+        <a href="../index.html" class="btn" data-t="home">Back to Home</a>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="budget" data-t="tabBudget">Budget & Expenses</button>
+      <button class="tab-btn" data-tab="installment" data-t="tabLoan">Loan & Installment Calculator</button>
+      <button class="tab-btn" data-tab="zakat" data-t="tabZakat">Zakat Calculator</button>
+    </div>
+
+    <!-- TAB 1: BUDGET & EXPENSES -->
+    <div id="tab-budget">
+      <div class="grid-4">
+        <div class="card">
+          <div class="stat-label" data-t="monthlyIncome">Monthly Income</div>
+          <div class="stat-val" id="statIncome">0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label" data-t="totalExpenses">Total Expenses</div>
+          <div class="stat-val" id="statExpenses" style="color:#fca5a5;">0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label" data-t="remainingBal">Remaining Budget</div>
+          <div class="stat-val" id="statRemaining" style="color:#34d399;">0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label" data-t="savingsGoal">Target Savings</div>
+          <div class="stat-val" id="statSavings" style="color:#38bdf8;">0</div>
+          <div class="bar-wrap"><div id="budgetBar" class="bar-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 data-t="setupBudget">Monthly Income & Savings Setup</h3>
+          <div class="form-row">
+            <div>
+              <label data-t="incomeLbl">Monthly Income</label>
+              <input type="number" id="incomeInput" min="0" step="0.01" placeholder="3000" />
+            </div>
+            <div>
+              <label data-t="savePctLbl">Savings Rate (%)</label>
+              <input type="number" id="savePctInput" min="0" max="90" step="1" placeholder="20" />
+            </div>
+          </div>
+          <button id="saveBudgetBtn" class="btn btn-primary" type="button" data-t="saveBudgetBtn">Save Budget</button>
+        </div>
+
+        <div class="card">
+          <h3 data-t="addExpenseTitle">Add New Expense</h3>
+          <div class="form-row">
+            <div>
+              <label data-t="descLbl">Description</label>
+              <input type="text" id="expDesc" placeholder="Grocery / Utility Bill" />
+            </div>
+            <div>
+              <label data-t="catLbl">Category</label>
+              <select id="expCat">
+                <option value="housing" data-t="catHousing">Housing & Bills</option>
+                <option value="food" data-t="catFood">Food & Household</option>
+                <option value="transport" data-t="catTransport">Transport & Fuel</option>
+                <option value="health" data-t="catHealth">Health & Education</option>
+                <option value="other" data-t="catOther">Other</option>
+              </select>
+            </div>
+            <div>
+              <label data-t="amtLbl">Amount</label>
+              <input type="number" id="expAmt" min="0.01" step="0.01" placeholder="120" />
+            </div>
+          </div>
+          <div class="actions">
+            <button id="addExpBtn" class="btn btn-success" type="button" data-t="addExpBtn">Add Expense</button>
+            <button id="exportCsvBtn" class="btn" type="button" data-t="exportCsv">Export CSV</button>
+            <button id="clearExpBtn" class="btn btn-danger" type="button" data-t="clearAll">Clear All</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h3 data-t="expListTitle">Expense Log</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th data-t="descLbl">Description</th>
+                <th data-t="catLbl">Category</th>
+                <th data-t="amtLbl">Amount</th>
+                <th data-t="actionLbl">Action</th>
+              </tr>
+            </thead>
+            <tbody id="expTableBody"></tbody>
+          </table>
+        </div>
+        <div class="note" data-t="localPrivacy">All your data stays locally in your browser and is never sent to any server.</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: INSTALLMENT / LOAN -->
+    <div id="tab-installment" class="hidden">
+      <div class="card">
+        <h3 data-t="loanTitle">Monthly Loan & Installment Calculator</h3>
+        <div class="form-row">
+          <div>
+            <label data-t="loanPrincipal">Loan / Principal Amount</label>
+            <input type="number" id="loanAmt" value="10000" min="1" step="any" />
+          </div>
+          <div>
+            <label data-t="loanMonths">Number of Months</label>
+            <input type="number" id="loanMonths" value="24" min="1" max="360" />
+          </div>
+          <div>
+            <label data-t="loanRate">Annual Rate (%)</label>
+            <input type="number" id="loanRate" value="5" min="0" max="100" step="0.1" />
+          </div>
+        </div>
+        <button id="calcLoanBtn" class="btn btn-primary" type="button" data-t="calcBtn">Calculate Now</button>
+        <div class="grid-4" style="margin-top:16px;">
+          <div class="card">
+            <div class="stat-label" data-t="monthlyInst">Monthly Payment</div>
+            <div class="stat-val" id="loanMonthly" style="color:#38bdf8;">0</div>
+          </div>
+          <div class="card">
+            <div class="stat-label" data-t="totalCost">Total Repayment</div>
+            <div class="stat-val" id="loanTotal">0</div>
+          </div>
+          <div class="card">
+            <div class="stat-label" data-t="totalInterest">Total Interest / Fees</div>
+            <div class="stat-val" id="loanInterest" style="color:#fbbf24;">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ZAKAT -->
+    <div id="tab-zakat" class="hidden">
+      <div class="card">
+        <h3 data-t="zakatTitle">Personal Zakat Calculator (2.5%)</h3>
+        <div class="form-row">
+          <div>
+            <label data-t="cashLbl">Cash & Bank Balance</label>
+            <input type="number" id="zCash" value="5000" min="0" step="any" />
+          </div>
+          <div>
+            <label data-t="goldLbl">Gold / Investment Savings</label>
+            <input type="number" id="zGold" value="2000" min="0" step="any" />
+          </div>
+          <div>
+            <label data-t="debtsLbl">Short-Term Debts</label>
+            <input type="number" id="zDebts" value="0" min="0" step="any" />
+          </div>
+          <div>
+            <label data-t="nisabLbl">Approx. Nisab Threshold</label>
+            <input type="number" id="zNisab" value="1200" min="0" step="any" />
+          </div>
+        </div>
+        <button id="calcZakatBtn" class="btn btn-success" type="button" data-t="calcZakatBtn">Calculate Zakat</button>
+        <div class="grid-4" style="margin-top:16px;">
+          <div class="card">
+            <div class="stat-label" data-t="netWealth">Net Zakatable Base</div>
+            <div class="stat-val" id="zNet">0</div>
+          </div>
+          <div class="card">
+            <div class="stat-label" data-t="zakatDue">Zakat Due (2.5%)</div>
+            <div class="stat-val" id="zDue" style="color:#34d399;">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const KEY = 'smart_finance_system_v1';
+      const STRINGS = {
+        ar: {
+          title: 'Smart Personal Finance System',
+          home: 'Back to Home',
+          tabBudget: 'Budget & Expenses',
+          tabLoan: 'Loan & Installment Calculator',
+          tabZakat: 'Zakat Calculator',
+          monthlyIncome: 'Monthly Income',
+          totalExpenses: 'Total Expenses',
+          remainingBal: 'Remaining Budget',
+          savingsGoal: 'Target Savings',
+          setupBudget: 'Monthly Income & Savings Setup',
+          incomeLbl: 'Monthly Income',
+          savePctLbl: 'Savings Rate (%)',
+          saveBudgetBtn: 'Save Budget',
+          addExpenseTitle: 'Add New Expense',
+          descLbl: 'Description',
+          catLbl: 'Category',
+          amtLbl: 'Amount',
+          addExpBtn: 'Add Expense',
+          exportCsv: 'Export CSV',
+          clearAll: 'Clear All',
+          expListTitle: 'Expense Log',
+          actionLbl: 'Action',
+          localPrivacy: 'All your data stays locally in your browser and is never sent to any server.',
+          loanTitle: 'Monthly Loan & Installment Calculator',
+          loanPrincipal: 'Loan / Principal Amount',
+          loanMonths: 'Number of Months',
+          loanRate: 'Annual Rate (%)',
+          calcBtn: 'Calculate Now',
+          monthlyInst: 'Monthly Payment',
+          totalCost: 'Total Repayment',
+          totalInterest: 'Total Interest / Fees',
+          zakatTitle: 'Personal Zakat Calculator (2.5%)',
+          cashLbl: 'Cash & Bank Balance',
+          goldLbl: 'Gold / Investment Savings',
+          debtsLbl: 'Short-Term Debts',
+          nisabLbl: 'Approx. Nisab Threshold',
+          calcZakatBtn: 'Calculate Zakat',
+          netWealth: 'Net Zakatable Base',
+          zakatDue: 'Zakat Due (2.5%)',
+          catHousing: 'Housing & Bills',
+          catFood: 'Food & Household',
+          catTransport: 'Transport & Fuel',
+          catHealth: 'Health & Education',
+          catOther: 'Other',
+          del: 'Delete'
+        },
+        en: {
+          title: 'Smart Personal Finance, Budget & Savings System',
+          home: 'Back to Home',
+          tabBudget: 'Budget & Expenses',
+          tabLoan: 'Loan & Installment Calculator',
+          tabZakat: 'Zakat Calculator',
+          monthlyIncome: 'Monthly Income',
+          totalExpenses: 'Total Expenses',
+          remainingBal: 'Remaining Balance',
+          savingsGoal: 'Target Savings',
+          setupBudget: 'Monthly Income & Savings Setup',
+          incomeLbl: 'Monthly Income',
+          savePctLbl: 'Savings Target (%)',
+          saveBudgetBtn: 'Save Budget',
+          addExpenseTitle: 'Add New Expense',
+          descLbl: 'Description',
+          catLbl: 'Category',
+          amtLbl: 'Amount',
+          addExpBtn: 'Add Expense',
+          exportCsv: 'Export CSV',
+          clearAll: 'Clear All',
+          expListTitle: 'Expenses Log',
+          actionLbl: 'Action',
+          localPrivacy: 'All data stays 100% local in your browser with zero server uploads.',
+          loanTitle: 'Monthly Loan & Installment Calculator',
+          loanPrincipal: 'Principal Amount',
+          loanMonths: 'Term (Months)',
+          loanRate: 'Annual Rate (%)',
+          calcBtn: 'Calculate Now',
+          monthlyInst: 'Monthly Payment',
+          totalCost: 'Total Repayment',
+          totalInterest: 'Total Interest / Fees',
+          zakatTitle: 'Personal Zakat Calculator (2.5%)',
+          cashLbl: 'Cash & Bank Balances',
+          goldLbl: 'Gold & Investment Savings',
+          debtsLbl: 'Short-Term Debts',
+          nisabLbl: 'Nisab Threshold in Your Currency',
+          calcZakatBtn: 'Calculate Zakat',
+          netWealth: 'Net Zakatable Wealth',
+          zakatDue: 'Zakat Due (2.5%)',
+          catHousing: 'Housing & Bills',
+          catFood: 'Food & Groceries',
+          catTransport: 'Transport & Fuel',
+          catHealth: 'Health & Education',
+          catOther: 'Other',
+          del: 'Delete'
+        }
+      };
+
+      const state = Object.assign({
+        lang: localStorage.getItem('smart_hub_lang') || 'ar',
+        currency: 'USD',
+        income: 3000,
+        savePct: 20,
+        expenses: []
+      }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+
+      function save() {
+        localStorage.setItem(KEY, JSON.stringify(state));
+        localStorage.setItem('smart_hub_lang', state.lang);
+      }
+
+      function fmt(num) {
+        const val = Number(num || 0);
+        return `${val.toLocaleString(state.lang === 'en' ? 'en-US' : 'ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${state.currency}`;
+      }
+
+      function applyLang() {
+        const isEn = state.lang === 'en';
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+        document.querySelectorAll('[data-t]').forEach(el => {
+          const k = el.getAttribute('data-t');
+          if (STRINGS[state.lang][k]) el.textContent = STRINGS[state.lang][k];
+        });
+        renderAll();
+      }
+
+      function renderAll() {
+        document.getElementById('currencySelect').value = state.currency;
+        document.getElementById('incomeInput').value = state.income;
+        document.getElementById('savePctInput').value = state.savePct;
+
+        const totalExp = state.expenses.reduce((s, x) => s + Number(x.amt || 0), 0);
+        const savingsGoal = Number(state.income || 0) * (Number(state.savePct || 0) / 100);
+        const remaining = Number(state.income || 0) - totalExp;
+        const pct = state.income > 0 ? Math.min(100, Math.max(0, (totalExp / state.income) * 100)) : 0;
+
+        document.getElementById('statIncome').textContent = fmt(state.income);
+        document.getElementById('statExpenses').textContent = fmt(totalExp);
+        document.getElementById('statRemaining').textContent = fmt(remaining);
+        document.getElementById('statSavings').textContent = fmt(savingsGoal);
+        document.getElementById('budgetBar').style.width = pct + '%';
+
+        const tbody = document.getElementById('expTableBody');
+        tbody.innerHTML = '';
+        state.expenses.forEach((item, idx) => {
+          const tr = document.createElement('tr');
+          const catMap = {
+            housing: STRINGS[state.lang].catHousing,
+            food: STRINGS[state.lang].catFood,
+            transport: STRINGS[state.lang].catTransport,
+            health: STRINGS[state.lang].catHealth,
+            other: STRINGS[state.lang].catOther
+          };
+          tr.innerHTML = `
+            <td>${item.desc}</td>
+            <td>${catMap[item.cat] || item.cat}</td>
+            <td>${fmt(item.amt)}</td>
+            <td><button class="btn btn-danger" data-del="${idx}">${STRINGS[state.lang].del}</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('[data-del]').forEach(btn => {
+          btn.onclick = () => {
+            state.expenses.splice(Number(btn.getAttribute('data-del')), 1);
+            save();
+            renderAll();
+          };
+        });
+      }
+
+      const _langBtn = document.getElementById('langToggle'); if (_langBtn) _langBtn.onclick = () => {
+        state.lang = state.lang === 'ar' ? 'en' : 'ar';
+        save();
+        applyLang();
+      };
+
+      document.getElementById('currencySelect').onchange = (e) => {
+        state.currency = e.target.value;
+        save();
+        renderAll();
+      };
+
+      document.getElementById('saveBudgetBtn').onclick = () => {
+        state.income = Math.max(0, parseFloat(document.getElementById('incomeInput').value) || 0);
+        state.savePct = Math.min(90, Math.max(0, parseFloat(document.getElementById('savePctInput').value) || 0));
+        save();
+        renderAll();
+      };
+
+      document.getElementById('addExpBtn').onclick = () => {
+        const desc = (document.getElementById('expDesc').value || '').trim();
+        const cat = document.getElementById('expCat').value;
+        const amt = parseFloat(document.getElementById('expAmt').value) || 0;
+        if (!desc || amt <= 0) return;
+        state.expenses.unshift({ desc, cat, amt });
+        document.getElementById('expDesc').value = '';
+        document.getElementById('expAmt').value = '';
+        save();
+        renderAll();
+      };
+
+      document.getElementById('clearExpBtn').onclick = () => {
+        state.expenses = [];
+        save();
+        renderAll();
+      };
+
+      document.getElementById('exportCsvBtn').onclick = () => {
+        const rows = [['Description', 'Category', 'Amount', 'Currency']];
+        state.expenses.forEach(e => rows.push([e.desc, e.cat, e.amt, state.currency]));
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'finance_expenses.csv';
+        a.click();
+      };
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const t = btn.getAttribute('data-tab');
+          ['budget', 'installment', 'zakat'].forEach(id => {
+            document.getElementById('tab-' + id).classList.toggle('hidden', id !== t);
+          });
+        };
+      });
+
+      function calcLoan() {
+        const P = Math.max(0, parseFloat(document.getElementById('loanAmt').value) || 0);
+        const n = Math.max(1, parseInt(document.getElementById('loanMonths').value, 10) || 1);
+        const annual = Math.max(0, parseFloat(document.getElementById('loanRate').value) || 0);
+        const r = (annual / 100) / 12;
+        const monthly = r === 0 ? (P / n) : (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+        const total = monthly * n;
+        const interest = Math.max(0, total - P);
+        document.getElementById('loanMonthly').textContent = fmt(monthly);
+        document.getElementById('loanTotal').textContent = fmt(total);
+        document.getElementById('loanInterest').textContent = fmt(interest);
+      }
+
+      function calcZakat() {
+        const cash = Math.max(0, parseFloat(document.getElementById('zCash').value) || 0);
+        const gold = Math.max(0, parseFloat(document.getElementById('zGold').value) || 0);
+        const debts = Math.max(0, parseFloat(document.getElementById('zDebts').value) || 0);
+        const nisab = Math.max(0, parseFloat(document.getElementById('zNisab').value) || 0);
+        const net = Math.max(0, (cash + gold) - debts);
+        const due = net >= nisab ? net * 0.025 : 0;
+        document.getElementById('zNet').textContent = fmt(net);
+        document.getElementById('zDue').textContent = fmt(due);
+      }
+
+      document.getElementById('calcLoanBtn').onclick = calcLoan;
+      document.getElementById('calcZakatBtn').onclick = calcZakat;
+
+      applyLang();
+      calcLoan();
+      calcZakat();
+    })();
+  </script>
+<script src="../i18n.js"></script>
+
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Smart Personal Finance System runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Smart Personal Finance System?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Smart Personal Finance System free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="fraction_ratio_quick_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Fraction & Ratio Quick Calc</a>
+    <a href="image_translate.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Image Text Translator</a>
+    <a href="incident_bug_tracker_log.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Bug & Incident Tracker</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Smart Personal Finance System",
+    "description":  "Smart Personal Finance System runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/finance_system.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

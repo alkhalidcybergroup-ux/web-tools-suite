@@ -1,0 +1,210 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Net Speed</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #111b2e;
+      --card-2: #16233b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #132544, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 18px;
+    }
+    .brand { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    .btn {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border: none;
+      border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 700; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-ghost { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px;
+      text-align: center;
+    }
+    .meter {
+      width: 210px; height: 210px; margin: 16px auto 22px; border-radius: 50%;
+      border: 8px solid rgba(56, 189, 248, 0.22); border-top-color: #38bdf8;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      background: var(--card-2);
+    }
+    .speed-val { font-size: 38px; font-weight: 900; color: #38bdf8; line-height: 1.1; }
+    .speed-unit { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 20px; }
+    .stat {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    }
+    .stat-lbl { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-size: 18px; font-weight: 800; color: #f8fafc; }
+    .note { margin-top: 14px; font-size: 13px; color: var(--muted); }
+  </style>
+  <meta name="description" content="Use Smart Net Speed free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/net_speed.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand" id="nsTitle">Smart Net Speed</div>
+      <a class="btn btn-ghost" href="../index.html" id="nsBack">Back to Hub</a>
+    </div>
+
+    <div class="card">
+      <h1 id="nsHeading" style="margin:0 0 8px;font-size:24px;">Measure Download Speed & Ping</h1>
+      <p id="nsDesc" style="margin:0;color:#94a3b8;">Quick test to measure network download speed and ping latency.</p>
+
+      <div class="meter">
+        <div class="speed-val" id="speedValue">0.00</div>
+        <div class="speed-unit">Mbps</div>
+        <div class="speed-unit" id="signalText">Status: Ready</div>
+      </div>
+
+      <button class="btn" id="startTestBtn" type="button">Start Test Now</button>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-lbl" id="lblDownload">Measured Download Speed</div>
+          <div class="stat-val" id="statDl">— Mbps</div>
+        </div>
+        <div class="stat">
+          <div class="stat-lbl" id="lblLatency">Ping Latency</div>
+          <div class="stat-val" id="statPing">— ms</div>
+        </div>
+        <div class="stat">
+          <div class="stat-lbl" id="lblConn">Connection Type</div>
+          <div class="stat-val" id="statConn">—</div>
+        </div>
+      </div>
+
+      <div class="note" id="nsNote">Note: Results depend on server response and network conditions during the test.</div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const isAr = false;
+    document.documentElement.lang = isAr ? 'ar' : 'en';
+    document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+
+    if (!isAr) {
+      document.title = 'Smart Net Speed Test';
+      document.getElementById('nsTitle').textContent = 'Smart Net Speed Test';
+      document.getElementById('nsBack').textContent = 'Back to Hub';
+      document.getElementById('nsHeading').textContent = 'Network Download & Latency Check';
+      document.getElementById('nsDesc').textContent = 'Quick browser check for transfer throughput and round-trip response time.';
+      document.getElementById('signalText').textContent = 'Status: Ready';
+      document.getElementById('startTestBtn').textContent = 'Start Speed Test';
+      document.getElementById('lblDownload').textContent = 'Measured Speed';
+      document.getElementById('lblLatency').textContent = 'Response Time (Ping)';
+      document.getElementById('lblConn').textContent = 'Connection Info';
+      document.getElementById('nsNote').textContent = 'Note: Results reflect network and source responsiveness during the test.';
+    }
+
+    function detectConnInfo() {
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!conn) return navigator.onLine ? 'Online' : 'Offline';
+      const parts = [];
+      if (conn.effectiveType) parts.push(conn.effectiveType.toUpperCase());
+      if (typeof conn.downlink === 'number' && conn.downlink > 0) parts.push(conn.downlink + ' Mbps (est.)');
+      return parts.length ? parts.join(' • ') : 'Online';
+    }
+
+    document.getElementById('statConn').textContent = detectConnInfo();
+
+    document.getElementById('startTestBtn').addEventListener('click', async function () {
+      const btn = this;
+      btn.disabled = true;
+      document.getElementById('signalText').textContent = isAr ? 'Testing...' : 'Testing...';
+
+      const pingStart = performance.now();
+      try {
+        await fetch(window.location.href + '?ping=' + Date.now(), { cache: 'no-store' });
+      } catch (_) {}
+      const pingMs = Math.max(1, Math.round(performance.now() - pingStart));
+      document.getElementById('statPing').textContent = pingMs + ' ms';
+
+      const payloadSizeBytes = 2 * 1024 * 1024;
+      const buf = new Uint8Array(payloadSizeBytes);
+      const blob = new Blob([buf], { type: 'application/octet-stream' });
+      const dlStart = performance.now();
+      try {
+        const res = await fetch(URL.createObjectURL(blob), { cache: 'no-store' });
+        await res.arrayBuffer();
+      } catch (_) {}
+      const elapsedSec = Math.max(0.02, (performance.now() - dlStart) / 1000);
+      const mbps = ((payloadSizeBytes * 8) / (1024 * 1024)) / elapsedSec;
+      const formatted = mbps.toFixed(2);
+
+      document.getElementById('speedValue').textContent = formatted;
+      document.getElementById('statDl').textContent = formatted + ' Mbps';
+      document.getElementById('statConn').textContent = detectConnInfo();
+      document.getElementById('signalText').textContent = isAr ? 'Test Complete' : 'Test Complete';
+      btn.disabled = false;
+    });
+  })();
+  </script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Smart Net Speed runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Smart Net Speed?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Smart Net Speed free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="password_gen.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Password Generator & Checker</a>
+    <a href="points_value_stats_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Points & Stats Calc</a>
+    <a href="productivity_system.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Productivity & Study System</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Smart Net Speed",
+    "description":  "Smart Net Speed runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/net_speed.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

@@ -1,0 +1,374 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>Fraction & Ratio Quick Calc</title>
+  <meta name="description" content="Fast browser tool to calculate and simplify fractions, solve ratios, and convert to decimals and percentages locally." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/fraction_ratio_quick_calc.html" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(17, 25, 46, 0.88);
+      --border: rgba(148, 163, 184, 0.18);
+      --accent: #6366f1;
+      --accent2: #06b6d4;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(99,102,241,0.18), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(6,182,212,0.15), transparent 40%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 18px 60px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(17, 25, 46, 0.92);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: #818cf8; }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: 0; color: #fff; }
+    .hero, .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3.6vw, 32px);
+      background: linear-gradient(90deg, #fff, #a5b4fc, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(6, 182, 212, 0.14);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+    .kpi {
+      background: rgba(7, 11, 20, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 20px; font-weight: 800; color: #fff; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid #38bdf8; color: #f8fafc;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; display: none; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="btn" href="../index.html">← Back to Main Hub</a>
+      <span class="badge">100% Local • Fraction & Ratio Calc</span>
+    </div>
+
+    <section class="hero">
+      <h1>Fraction & Ratio Quick Calc</h1>
+      <p class="sub">Calculate and simplify fractions, convert to decimals/percentages, and split ratios locally.</p>
+    </section>
+
+    <section class="panel">
+      <strong>1. Fraction & Operations Calculator</strong>
+      <div class="grid-5" style="margin-top:12px;">
+        <div>
+          <label for="n1">Simplify First Fraction</label>
+          <input id="n1" type="number" step="1" value="3" oninput="calcFraction()" />
+        </div>
+        <div>
+          <label for="d1">First Denominator</label>
+          <input id="d1" type="number" step="1" value="4" oninput="calcFraction()" />
+        </div>
+        <div>
+          <label for="op">Operation</label>
+          <select id="op" onchange="calcFraction()">
+            <option value="add" selected>Add (+)</option>
+            <option value="sub">Subtract (-)</option>
+            <option value="mul">Multiply (×)</option>
+            <option value="div">Divide (÷)</option>
+          </select>
+        </div>
+        <div>
+          <label for="n2">Simplify Second Fraction</label>
+          <input id="n2" type="number" step="1" value="1" oninput="calcFraction()" />
+        </div>
+        <div>
+          <label for="d2">Second Denominator</label>
+          <input id="d2" type="number" step="1" value="2" oninput="calcFraction()" />
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Result Fraction (Simplified)</div>
+          <div class="kpi-val" id="fracOut">5 / 4</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Decimal Value</div>
+          <div class="kpi-val" id="decOut">1.25</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Percentage</div>
+          <div class="kpi-val" id="pctOut">125%</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <strong>2. Simplify Ratios & Split Quantities</strong>
+      <div class="grid-3" style="margin-top:12px;">
+        <div>
+          <label for="rA">Party A</label>
+          <input id="rA" type="number" step="any" value="2" oninput="calcRatio()" />
+        </div>
+        <div>
+          <label for="rB">Party B</label>
+          <input id="rB" type="number" step="any" value="3" oninput="calcRatio()" />
+        </div>
+        <div>
+          <label for="rTotal">Total to Split (optional)</label>
+          <input id="rTotal" type="number" step="any" value="100" oninput="calcRatio()" />
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Simplified Ratio</div>
+          <div class="kpi-val" id="ratioSimple">2 : 3</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Party A Share</div>
+          <div class="kpi-val" id="shareA">40.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Party B Share</div>
+          <div class="kpi-val" id="shareB">60.00</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn primary" type="button" onclick="copyResult()">Copy Results</button>
+        <button class="btn" type="button" onclick="exportTxt()">Export TXT</button>
+        <button class="btn" type="button" onclick="exportJson()">Export JSON</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function notify(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._ft);
+      window._ft = setTimeout(() => { t.style.display = "none"; }, 2100);
+    }
+
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    function calcFraction() {
+      const n1 = Number(document.getElementById("n1").value) || 0;
+      let d1 = Number(document.getElementById("d1").value) || 1;
+      const n2 = Number(document.getElementById("n2").value) || 0;
+      let d2 = Number(document.getElementById("d2").value) || 1;
+      const op = document.getElementById("op").value;
+
+      if (d1 === 0) d1 = 1;
+      if (d2 === 0) d2 = 1;
+
+      let rn = 0, rd = 1;
+      if (op === "add") { rn = n1 * d2 + n2 * d1; rd = d1 * d2; }
+      else if (op === "sub") { rn = n1 * d2 - n2 * d1; rd = d1 * d2; }
+      else if (op === "mul") { rn = n1 * n2; rd = d1 * d2; }
+      else if (op === "div") {
+        if (n2 === 0) {
+          document.getElementById("fracOut").textContent = "Unknown";
+          document.getElementById("decOut").textContent = "-";
+          document.getElementById("pctOut").textContent = "-";
+          return;
+        }
+        rn = n1 * d2;
+        rd = d1 * n2;
+      }
+
+      if (rd < 0) { rn = -rn; rd = -rd; }
+      const g = gcd(rn, rd);
+      rn = rn / g;
+      rd = rd / g;
+
+      const dec = rd === 0 ? 0 : rn / rd;
+      document.getElementById("fracOut").textContent = rd === 1 ? `${rn}` : `${rn} / ${rd}`;
+      document.getElementById("decOut").textContent = Number(dec.toFixed(6)).toString();
+      document.getElementById("pctOut").textContent = `${Number((dec * 100).toFixed(2))}%`;
+    }
+
+    function calcRatio() {
+      const a = Math.max(0, Number(document.getElementById("rA").value) || 0);
+      const b = Math.max(0, Number(document.getElementById("rB").value) || 0);
+      const total = Math.max(0, Number(document.getElementById("rTotal").value) || 0);
+
+      if (Number.isInteger(a) && Number.isInteger(b) && (a > 0 || b > 0)) {
+        const g = gcd(a, b);
+        document.getElementById("ratioSimple").textContent = `${a / g} : ${b / g}`;
+      } else {
+        document.getElementById("ratioSimple").textContent = `${a} : ${b}`;
+      }
+
+      const sum = a + b;
+      if (sum > 0) {
+        document.getElementById("shareA").textContent = ((total * a) / sum).toFixed(2);
+        document.getElementById("shareB").textContent = ((total * b) / sum).toFixed(2);
+      } else {
+        document.getElementById("shareA").textContent = "0.00";
+        document.getElementById("shareB").textContent = "0.00";
+      }
+    }
+
+    function getSummaryObj() {
+      return {
+        fractionResult: document.getElementById("fracOut").textContent,
+        decimalValue: document.getElementById("decOut").textContent,
+        percentageValue: document.getElementById("pctOut").textContent,
+        simplifiedRatio: document.getElementById("ratioSimple").textContent,
+        shareA: document.getElementById("shareA").textContent,
+        shareB: document.getElementById("shareB").textContent
+      };
+    }
+
+    function buildText() {
+      const s = getSummaryObj();
+      return [
+        "Fraction & Ratio Calculator Results",
+        "===========================",
+        `Result Fraction: ${s.fractionResult}`,
+        `Decimal Value: ${s.decimalValue}`,
+        `Percentage: ${s.percentageValue}`,
+        `Simplified Ratio: ${s.simplifiedRatio}`,
+        `Party A Share: ${s.shareA}`,
+        `Party B Share: ${s.shareB}`
+      ].join("\n");
+    }
+
+    function copyResult() {
+      navigator.clipboard.writeText(buildText());
+      notify("Results copied");
+    }
+
+    function dl(content, name, mime) {
+      const blob = new Blob(["\uFEFF" + content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+    }
+
+    function exportTxt() { dl(buildText(), "fraction_ratio_results.txt", "text/plain;charset=utf-8"); }
+    function exportJson() { dl(JSON.stringify(getSummaryObj(), null, 2), "fraction_ratio_results.json", "application/json;charset=utf-8"); }
+
+    calcFraction();
+    calcRatio();
+  </script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Simplify fractions, solve ratios, and convert to decimals and percentages in your browser.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">When should I use Fraction & Ratio Quick Calc?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Useful for everyday math, ratios, simplifying numbers, and scaling recipes.</p>
+  </details>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Does it convert ratios to percentages?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, it gives you instant, clear fraction and ratio results.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="points_value_stats_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Points Value & Stats Calc</a>
+    <a href="quick_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Quick Calculator</a>
+    <a href="unit_converter.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Unit Converter</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/fraction_ratio_quick_calc.html",
+    "@type":  "WebApplication",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "name":  "Fraction \u0026 Ratio Quick Calc - Fraction & Ratio Quick Calc",
+    "description":  "Simplify fractions, solve ratios, and convert to decimals and percentages in your browser.",
+    "@context":  "https://schema.org",
+    "isAccessibleForFree":  true
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+
+
+

@@ -1,0 +1,465 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Product & Content Studio</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #111b2e;
+      --card-2: #16233b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #132544, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 20px;
+    }
+    .brand { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn, select, input, textarea {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 13px; font-size: 14px; outline: none; font-family: inherit;
+    }
+    .btn { cursor: pointer; font-weight: 700; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none; color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn { padding: 10px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); color: var(--muted); font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .stage-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; text-align: center; min-height: 280px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    }
+    .stage-box canvas { max-width: 100%; border-radius: 10px; box-shadow: 0 12px 28px rgba(0,0,0,0.35); }
+    .out-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; white-space: pre-wrap; line-height: 1.8; margin-top: 12px; font-size: 14px;
+    }
+    .hidden { display: none; }
+  </style>
+  <meta name="description" content="Use AI Product &amp; Content Studio free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/ai_product_studio.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand" data-t="title">AI Product & Content Studio</div>
+      <div class="actions">
+        
+        <a href="../index.html" class="btn" data-t="home">Back to Home</a>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="scene" data-t="tabScene">Product Scene Studio</button>
+      <button class="tab-btn" data-tab="prompts" data-t="tabPrompts">AI Prompt Engineer</button>
+      <button class="tab-btn" data-tab="copy" data-t="tabCopy">Marketing Copy & Ideas Generator</button>
+    </div>
+
+    <!-- TAB 1: AI PRODUCT SCENE STUDIO -->
+    <div id="tab-scene">
+      <div class="grid-2">
+        <div class="card">
+          <h3 data-t="sceneTitle">Design a Pro Product Scene</h3>
+          <div class="form-row">
+            <div>
+              <label data-t="pickProdImg">Product Image</label>
+              <input type="file" id="prodImgInput" accept="image/*" />
+            </div>
+            <div>
+              <label data-t="sceneTheme">Background & Lighting Style</label>
+              <select id="sceneTheme">
+                <option value="studio" data-t="thStudio">Pro Studio Lighting</option>
+                <option value="luxury" data-t="thLuxury">Luxury Marble & Studio Finish</option>
+                <option value="warm" data-t="thWarm">Warm Wood & Natural Light</option>
+                <option value="modern" data-t="thModern">Modern Gradient</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label data-t="badgeTextLbl">Badge / Offer Text (optional)</label>
+              <input type="text" id="sceneTag" placeholder="NEW ARRIVAL / Special Offer" />
+            </div>
+            <div>
+              <label data-t="scaleLbl">Product Size (%)</label>
+              <input type="number" id="prodScale" value="62" min="25" max="90" />
+            </div>
+          </div>
+          <div class="actions">
+            <button id="renderSceneBtn" class="btn btn-primary" type="button" data-t="renderBtn">Generate Scene</button>
+            <button id="downloadSceneBtn" class="btn btn-success" type="button" data-t="dlBtn">Download Image</button>
+          </div>
+        </div>
+
+        <div class="stage-box">
+          <canvas id="sceneCanvas" width="800" height="800"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: AI PROMPT ENGINEER -->
+    <div id="tab-prompts" class="hidden">
+      <div class="card">
+        <h3 data-t="promptTitle">AI Prompt Builder for Products & Ads</h3>
+        <div class="form-row">
+          <div>
+            <label data-t="prodNameLbl">Product / Category Name</label>
+            <input type="text" id="pProd" value="Wireless Headphones" />
+          </div>
+          <div>
+            <label data-t="styleLbl">Visual Style</label>
+            <select id="pStyle">
+              <option value="commercial">Commercial Studio Photography</option>
+              <option value="minimal">Minimalist Luxury Aesthetic</option>
+              <option value="lifestyle">Lifestyle Real-World Setting</option>
+            </select>
+          </div>
+          <div>
+            <label data-t="marketLbl">Target Market</label>
+            <select id="pMarket">
+              <option value="global">Global / Western Brands</option>
+              <option value="gulf">Gulf / Luxury E-commerce</option>
+            </select>
+          </div>
+        </div>
+        <button id="genPromptBtn" class="btn btn-primary" type="button" data-t="genPromptBtn">Generate Prompt</button>
+        <button id="copyPromptBtn" class="btn btn-success" type="button" data-t="copyBtn">Copy Prompt</button>
+        <div id="promptOut" class="out-box"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MARKETING COPY GENERATOR -->
+    <div id="tab-copy" class="hidden">
+      <div class="card">
+        <h3 data-t="copyGenTitle">Ad Headlines & Angles Generator</h3>
+        <div class="form-row">
+          <div>
+            <label data-t="itemLbl">Product or Service</label>
+            <input type="text" id="mItem" value="Smart Watch" />
+          </div>
+          <div>
+            <label data-t="benefitLbl">Key Feature</label>
+            <input type="text" id="mBenefit" value="Long-lasting battery and sleek design" />
+          </div>
+          <div>
+            <label data-t="outLangLbl">Content Language</label>
+            <select id="mLang">
+              <option value="ar">Arabic</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+        <button id="genCopyBtn" class="btn btn-primary" type="button" data-t="genCopyBtn">Generate Content</button>
+        <button id="copyAdBtn" class="btn btn-success" type="button" data-t="copyBtn">Copy Content</button>
+        <div id="copyOut" class="out-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const STRINGS = {
+      ar: {
+        title: 'AI Product & Content Studio',
+        home: 'Back to Home',
+        tabScene: 'Product Scene Studio',
+        tabPrompts: 'AI Prompt Engineer',
+        tabCopy: 'Marketing Copy & Ideas Generator',
+        sceneTitle: 'Design a Pro Product Scene',
+        pickProdImg: 'Product Image',
+        sceneTheme: 'Background & Lighting Style',
+        thStudio: 'Pro Studio Lighting',
+        thLuxury: 'Luxury Marble & Studio Finish',
+        thWarm: 'Warm Wood & Natural Light',
+        thModern: 'Modern Gradient',
+        badgeTextLbl: 'Badge / Offer Text (optional)',
+        scaleLbl: 'Product Size (%)',
+        renderBtn: 'Generate Scene',
+        dlBtn: 'Download Image',
+        promptTitle: 'AI Prompt Builder for Products & Ads',
+        prodNameLbl: 'Product / Category Name',
+        styleLbl: 'Visual Style',
+        marketLbl: 'Target Market',
+        genPromptBtn: 'Generate Prompt',
+        copyBtn: 'Copy Text',
+        copyGenTitle: 'Ad Headlines & Angles Generator',
+        itemLbl: 'Product or Service',
+        benefitLbl: 'Key Feature',
+        outLangLbl: 'Content Language',
+        genCopyBtn: 'Generate Content'
+      },
+      en: {
+        title: 'AI Product Scene & Content Studio',
+        home: 'Back to Home',
+        tabScene: 'Product Scene Studio',
+        tabPrompts: 'AI Prompt Engineer',
+        tabCopy: 'Ad Copy & Hooks Generator',
+        sceneTitle: 'Create a Studio Product Showcase',
+        pickProdImg: 'Product Image',
+        sceneTheme: 'Backdrop & Lighting Style',
+        thStudio: 'Clean Studio Lighting',
+        thLuxury: 'Luxury Marble & Gulf Editorial',
+        thWarm: 'Warm Wood & Natural Light',
+        thModern: 'Modern Gradient Showcase',
+        badgeTextLbl: 'Badge / Offer Text (Optional)',
+        scaleLbl: 'Product Scale (%)',
+        renderBtn: 'Generate Scene',
+        dlBtn: 'Download Image',
+        promptTitle: 'AI Image & Ad Prompt Builder',
+        prodNameLbl: 'Product / Category',
+        styleLbl: 'Visual Style',
+        marketLbl: 'Target Market',
+        genPromptBtn: 'Generate Prompt',
+        copyBtn: 'Copy Text',
+        copyGenTitle: 'Marketing Headlines & Ad Angles Generator',
+        itemLbl: 'Product or Service',
+        benefitLbl: 'Key Benefit',
+        outLangLbl: 'Output Language',
+        genCopyBtn: 'Generate Copy'
+      }
+    };
+
+    let lang = localStorage.getItem('smart_hub_lang') || 'ar';
+    let userProductImg = null;
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+      localStorage.setItem('smart_hub_lang', lang);
+      document.querySelectorAll('[data-t]').forEach(el => {
+        const k = el.getAttribute('data-t');
+        if (STRINGS[lang][k]) el.textContent = STRINGS[lang][k];
+      });
+      renderScene();
+    }
+
+    function drawBackground(ctx, w, h, theme) {
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      if (theme === 'luxury') {
+        grad.addColorStop(0, '#1e293b');
+        grad.addColorStop(0.5, '#334155');
+        grad.addColorStop(1, '#0f172a');
+      } else if (theme === 'warm') {
+        grad.addColorStop(0, '#451a03');
+        grad.addColorStop(0.5, '#78350f');
+        grad.addColorStop(1, '#292524');
+      } else if (theme === 'modern') {
+        grad.addColorStop(0, '#0284c7');
+        grad.addColorStop(0.5, '#1d4ed8');
+        grad.addColorStop(1, '#0f172a');
+      } else {
+        grad.addColorStop(0, '#1e293b');
+        grad.addColorStop(1, '#090d16');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Soft studio spotlight
+      const spot = ctx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.45, w * 0.48);
+      spot.addColorStop(0, 'rgba(255,255,255,0.22)');
+      spot.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = spot;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function renderScene() {
+      const canvas = document.getElementById('sceneCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const theme = document.getElementById('sceneTheme').value;
+      const scalePct = Math.min(90, Math.max(25, parseInt(document.getElementById('prodScale').value, 10) || 62)) / 100;
+      const badge = (document.getElementById('sceneTag').value || '').trim();
+
+      drawBackground(ctx, w, h, theme);
+
+      if (userProductImg) {
+        const maxSide = Math.min(w, h) * scalePct;
+        const ratio = Math.min(maxSide / userProductImg.naturalWidth, maxSide / userProductImg.naturalHeight);
+        const dw = Math.round(userProductImg.naturalWidth * ratio);
+        const dh = Math.round(userProductImg.naturalHeight * ratio);
+        const dx = Math.round((w - dw) / 2);
+        const dy = Math.round((h - dh) / 2);
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.55)';
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 18;
+        ctx.drawImage(userProductImg, dx, dy, dw, dh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = 'rgba(241,245,249,0.85)';
+        ctx.font = '700 26px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(lang === 'en' ? 'Upload a product image to preview' : 'Select a product image to preview scene', w / 2, h / 2);
+      }
+
+      if (badge) {
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath();
+        ctx.roundRect(40, 40, 260, 46, 12);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 18px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(badge, 170, 70);
+      }
+    }
+
+    function genPrompt() {
+      const prod = (document.getElementById('pProd').value || 'Product').trim();
+      const style = document.getElementById('pStyle').value;
+      const market = document.getElementById('pMarket').value;
+      const marketNote = market === 'gulf'
+        ? 'refined luxury e-commerce aesthetic, clean composition, high-end commercial appeal'
+        : 'clean modern Western commercial brand photography, crisp studio lighting, high detail';
+      document.getElementById('promptOut').textContent =
+`Commercial product photography of ${prod}, ${style} lighting, ${marketNote}, sharp focus, balanced negative space for ad copy, ultra-clean background, 8k editorial look --ar 1:1`;
+    }
+
+    function genCopy() {
+      const item = (document.getElementById('mItem').value || 'Product').trim();
+      const benefit = (document.getElementById('mBenefit').value || 'High quality').trim();
+      const outLang = document.getElementById('mLang').value;
+      if (outLang === 'ar') {
+        document.getElementById('copyOut').textContent =
+`1) Direct Headline: ${item} — ${benefit}
+2) Quick Angle: Save time and effort with ${item}, built to give you ${benefit}.
+3) Call to Action: Order ${item} now and get a complete practical solution.`;
+      } else {
+        document.getElementById('copyOut').textContent =
+`1) Direct Hook: ${item} — Built for ${benefit}.
+2) Value Angle: Upgrade your daily routine with ${item} and enjoy ${benefit}.
+3) Call to Action: Get ${item} today and experience effortless results.`;
+      }
+    }
+
+    document.getElementById('langToggle').onclick = () => {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      applyLang();
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = btn.getAttribute('data-tab');
+        ['scene', 'prompts', 'copy'].forEach(id => {
+          document.getElementById('tab-' + id).classList.toggle('hidden', id !== t);
+        });
+      };
+    });
+
+    document.getElementById('prodImgInput').onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const im = new Image();
+        im.onload = () => {
+          userProductImg = im;
+          renderScene();
+        };
+        im.src = ev.target.result;
+      };
+      r.readAsDataURL(file);
+    };
+
+    document.getElementById('renderSceneBtn').onclick = renderScene;
+    ['sceneTheme', 'sceneTag', 'prodScale'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderScene);
+      document.getElementById(id).addEventListener('change', renderScene);
+    });
+
+    document.getElementById('downloadSceneBtn').onclick = () => {
+      const a = document.createElement('a');
+      a.href = document.getElementById('sceneCanvas').toDataURL('image/png');
+      a.download = 'ai_product_scene.png';
+      a.click();
+    };
+
+    document.getElementById('genPromptBtn').onclick = genPrompt;
+    document.getElementById('copyPromptBtn').onclick = () => {
+      navigator.clipboard && navigator.clipboard.writeText(document.getElementById('promptOut').textContent);
+    };
+
+    document.getElementById('genCopyBtn').onclick = genCopy;
+    document.getElementById('copyAdBtn').onclick = () => {
+      navigator.clipboard && navigator.clipboard.writeText(document.getElementById('copyOut').textContent);
+    };
+
+    applyLang();
+    genPrompt();
+    genCopy();
+  })();
+  </script>
+
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">AI Product & Content Studio runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use AI Product & Content Studio?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is AI Product & Content Studio free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="ai_token_cost_tracker.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">AI Token Cost Tracker</a>
+    <a href="audio_voice_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Audio Voice Recorder & Waveform Studio</a>
+    <a href="chart_graph_maker.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Chart & Graph Studio</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "AI Product \u0026 Content Studio",
+    "description":  "AI Product \u0026 Content Studio runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/ai_product_studio.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

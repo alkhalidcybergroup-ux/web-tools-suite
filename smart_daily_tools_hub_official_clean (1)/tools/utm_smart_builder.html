@@ -1,0 +1,150 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart UTM & Share Studio</title>
+  <meta name="description" content="Fast, free browser tool to generate UTM tracking links and share-ready URLs in one click." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/utm_smart_builder.html" />
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #111b2e;
+      --card-2: #16233b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #132544, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 20px;
+    }
+    .brand { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 18px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    label { display: block; margin: 10px 0 6px; color: var(--muted); font-size: 14px; font-weight: 600; }
+    input, textarea {
+      width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; font-family: inherit;
+    }
+    .btn {
+      cursor: pointer; font-weight: 700; transition: 0.2s; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; border-radius: 10px; padding: 10px 15px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 14px;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none; color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff; }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">Smart UTM & Share Studio</div>
+      <div class="actions">
+        <a class="btn" href="../index.html">Home</a>
+        <a class="btn" href="../tools/qr_generator.html">QR Generator</a>
+        <a class="btn" href="../tools/word_counter.html">Word Counter</a>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h1 style="margin:0 0 8px;font-size:1.35rem;">Build Campaign & UTM Tracking Links Easily</h1>
+      <p style="margin:0 0 14px;color:#94a3b8;">Enter page URL and campaign details to generate a ready-to-share link.</p>
+
+      <label for="baseUrl">Base URL</label>
+      <input id="baseUrl" type="url" value="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/" />
+
+      <div class="grid-2">
+        <div>
+          <label for="utmSource">Source (utm_source)</label>
+          <input id="utmSource" type="text" value="telegram" />
+        </div>
+        <div>
+          <label for="utmMedium">Medium (utm_medium)</label>
+          <input id="utmMedium" type="text" value="social" />
+        </div>
+      </div>
+
+      <label for="utmCampaign">Campaign Name (utm_campaign)</label>
+      <input id="utmCampaign" type="text" value="tools_share" />
+
+      <div class="btns">
+        <button type="button" class="btn btn-primary" onclick="generateUtm()">Generate Link</button>
+        <button type="button" class="btn" onclick="copyUtm()">Copy Link</button>
+</div>
+
+      <label for="resultUrl">Generated URL</label>
+      <textarea id="resultUrl" rows="3" readonly></textarea>
+    </div>
+
+    <section class="panel">
+      
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+      <p style="margin:0 0 14px;color:#cbd5e1">Smart UTM & Share Studio runs directly in your browser with zero installation or sign-up to help organize your daily campaign links.</p>
+      <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+      <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+        <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Smart UTM & Share Studio?</summary>
+        <p style="margin:6px 0 0;color:#cbd5e1">Enter the base URL, source, medium, and campaign name, then generate and copy the link.</p>
+      </details>
+      <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+        <a href="qr_generator.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">QR Code Generator</a>
+        <a href="password_gen.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Password Generator</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function generateUtm() {
+      const out = document.getElementById('resultUrl');
+      try {
+        const u = new URL(document.getElementById('baseUrl').value.trim());
+        const s = document.getElementById('utmSource').value.trim();
+        const m = document.getElementById('utmMedium').value.trim();
+        const c = document.getElementById('utmCampaign').value.trim();
+        if (s) u.searchParams.set('utm_source', s);
+        if (m) u.searchParams.set('utm_medium', m);
+        if (c) u.searchParams.set('utm_campaign', c);
+        out.value = u.toString();
+      } catch {
+        out.value = 'Please enter a valid URL starting with https:// or http://';
+      }
+    }
+    function copyUtm() {
+      const out = document.getElementById('resultUrl');
+      if (!out.value) generateUtm();
+      out.select();
+      if (navigator.clipboard) navigator.clipboard.writeText(out.value);
+    }
+    generateUtm();
+  </script>
+
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>

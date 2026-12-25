@@ -1,0 +1,299 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Landing Page Builder</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #111b2e;
+      --card-2: #16233b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #132544, var(--bg) 58%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 20px;
+    }
+    .brand { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn, select, input, textarea {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 13px; font-size: 14px; outline: none; font-family: inherit;
+    }
+    .btn { cursor: pointer; font-weight: 700; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none; color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    textarea { width: 100%; min-height: 85px; resize: vertical; }
+    iframe {
+      width: 100%; height: 540px; border: 1px solid var(--border);
+      border-radius: 14px; background: #0f172a;
+    }
+    .note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  </style>
+  <meta name="description" content="Use Smart Landing Page Builder free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/landing_page_builder.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand" id="uiTitle">Smart Landing Page Builder</div>
+      <div class="actions">
+        <a href="../index.html" class="btn" id="uiHome">Back to Home</a>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 id="uiCfgTitle">Landing Page Settings & Content</h3>
+
+        <div class="form-row">
+          <div>
+            <label id="lblPageLang">Exported Page Language</label>
+            <select id="lpLang">
+              <option value="ar">Arabic (RTL)</option>
+              <option value="en">English (LTR)</option>
+            </select>
+          </div>
+          <div>
+            <label id="lblTheme">Color Theme</label>
+            <select id="lpTheme">
+              <option value="ocean">Ocean Dark</option>
+              <option value="emerald">Emerald Pro</option>
+              <option value="gold">Royal Gold</option>
+              <option value="clean">Clean Light</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label id="lblBrand">Brand / Project Name</label>
+            <input type="text" id="lpBrand" value="Smart Store" />
+          </div>
+          <div>
+            <label id="lblBadge">Top Promo Badge</label>
+            <input type="text" id="lpBadge" value="Limited Time Offer • Fast Delivery" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label id="lblHeroTitle">Main Headline</label>
+          <input type="text" id="lpTitle" style="width:100%;" value="Smart Solutions That Boost Productivity & Sales in Minutes" />
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label id="lblHeroSub">Product or Service Subtitle</label>
+          <textarea id="lpDesc">Get a streamlined experience designed to save time and deliver clean results.</textarea>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label id="lblFeats">Key Features (one per line)</label>
+          <textarea id="lpFeats">Fast, responsive design on all devices
+Quality assurance and direct support
+Simple steps with instant results</textarea>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label id="lblPrice">Price / Package</label>
+            <input type="text" id="lpPrice" value="$49 / Full Package" />
+          </div>
+          <div>
+            <label id="lblCtaText">CTA Button Text</label>
+            <input type="text" id="lpCtaText" value="Order Now" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label id="lblCtaUrl">Button URL (Store, WhatsApp, Form)</label>
+          <input type="text" id="lpCtaUrl" style="width:100%;" value="https://example.com" />
+        </div>
+
+        <div class="actions">
+          <button id="downloadHtmlBtn" class="btn btn-primary" type="button">Download Landing Page (HTML)</button>
+          <button id="copyHtmlBtn" class="btn btn-success" type="button">Copy Full Code</button>
+        </div>
+        <div id="lpStatus" class="note">Note: Price and order button are sample placeholders that you can customize or remove.</div>
+      </div>
+
+      <div class="card">
+        <h3 id="uiPreviewTitle">Landing Page Live Preview</h3>
+        <iframe id="lpFrame" title="Landing Preview"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const isBrowserAr = ((navigator.languages && navigator.languages.join(',')) || navigator.language || 'ar')
+      .toLowerCase().startsWith('ar');
+
+    document.documentElement.lang = isBrowserAr ? 'ar' : 'en';
+    document.documentElement.dir = isBrowserAr ? 'rtl' : 'ltr';
+
+    if (!isBrowserAr) {
+      document.title = 'Smart Landing Page Builder';
+      document.getElementById('uiTitle').textContent = 'Smart Landing Page Builder';
+      document.getElementById('uiHome').textContent = 'Back to Home';
+      document.getElementById('uiCfgTitle').textContent = 'Landing Page Content & Style';
+      document.getElementById('lblPageLang').textContent = 'Exported Page Language';
+      document.getElementById('lblTheme').textContent = 'Color Theme';
+      document.getElementById('lblBrand').textContent = 'Brand / Project Name';
+      document.getElementById('lblBadge').textContent = 'Top Offer Badge';
+      document.getElementById('lblHeroTitle').textContent = 'Main Headline';
+      document.getElementById('lblHeroSub').textContent = 'Subtitle / Value Proposition';
+      document.getElementById('lblFeats').textContent = 'Key Features (One per line)';
+      document.getElementById('lblPrice').textContent = 'Price / Offer Tag';
+      document.getElementById('lblCtaText').textContent = 'CTA Button Text';
+      document.getElementById('lblCtaUrl').textContent = 'CTA Link (Store, contact, Form)';
+      document.getElementById('downloadHtmlBtn').textContent = 'Download Landing Page (HTML)';
+      document.getElementById('copyHtmlBtn').textContent = 'Copy Full HTML Code';
+      document.getElementById('uiPreviewTitle').textContent = 'Live Landing Page Preview';
+      document.getElementById('lpStatus').textContent = 'Note: Price and CTA button are sample placeholders for the exported page and can be edited or removed.';
+    }
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildPageCode() {
+      const pLang = document.getElementById('lpLang').value;
+      const dir = pLang === 'en' ? 'ltr' : 'rtl';
+      const theme = document.getElementById('lpTheme').value;
+      const brand = esc(document.getElementById('lpBrand').value);
+      const badge = esc(document.getElementById('lpBadge').value);
+      const title = esc(document.getElementById('lpTitle').value);
+      const desc = esc(document.getElementById('lpDesc').value);
+      const price = esc(document.getElementById('lpPrice').value);
+      const ctaText = esc(document.getElementById('lpCtaText').value);
+      const ctaUrl = esc(document.getElementById('lpCtaUrl').value || '#');
+      const feats = (document.getElementById('lpFeats').value || '')
+        .split(/\r?\n/)
+        .map(function (x) { return x.trim(); })
+        .filter(Boolean);
+
+      const palettes = {
+        ocean:   { bg: '#070d19', card: '#111b2e', text: '#f8fafc', muted: '#94a3b8', accent: '#0ea5e9', btn: 'linear-gradient(135deg,#0ea5e9,#2563eb)', btnText: '#ffffff' },
+        emerald: { bg: '#051410', card: '#0d2620', text: '#f0fdf4', muted: '#99f6e4', accent: '#10b981', btn: 'linear-gradient(135deg,#10b981,#059669)', btnText: '#ffffff' },
+        gold:    { bg: '#120e07', card: '#211a0e', text: '#fefce8', muted: '#d6d3d1', accent: '#f59e0b', btn: 'linear-gradient(135deg,#f59e0b,#d97706)', btnText: '#111827' },
+        clean:   { bg: '#f8fafc', card: '#ffffff', text: '#0f172a', muted: '#475569', accent: '#2563eb', btn: 'linear-gradient(135deg,#2563eb,#1d4ed8)', btnText: '#ffffff' }
+      };
+      const pal = palettes[theme] || palettes.ocean;
+      const featHeading = pLang === 'en' ? 'Why Choose This Offer?' : 'Why Choose This Offer?';
+      const featItems = feats.map(function (f) { return '<li>✓ ' + esc(f) + '</li>'; }).join('\n        ');
+
+      return '<!DOCTYPE html>\n<html lang="' + pLang + '" dir="' + dir + '">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <title>' + brand + ' — ' + title + '</title>\n  <style>\n    * { box-sizing: border-box; }\n    body {\n      margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;\n      background: ' + pal.bg + '; color: ' + pal.text + '; line-height: 1.7; padding: 24px 16px;\n    }\n    .container { max-width: 820px; margin: 0 auto; }\n    .nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 24px; }\n    .brand { font-weight: 800; font-size: 20px; color: ' + pal.accent + '; }\n    .hero {\n      background: ' + pal.card + '; border: 1px solid rgba(148,163,184,0.2);\n      border-radius: 22px; padding: 34px 26px; text-align: center;\n      box-shadow: 0 18px 40px rgba(0,0,0,0.22);\n    }\n    .badge {\n      display: inline-block; padding: 6px 14px; border-radius: 999px;\n      background: rgba(14,165,233,0.16); color: ' + pal.accent + '; font-weight: 700; font-size: 13px; margin-bottom: 14px;\n    }\n    h1 { margin: 0 0 14px; font-size: clamp(26px, 4vw, 38px); line-height: 1.3; }\n    .sub { color: ' + pal.muted + '; font-size: 17px; max-width: 640px; margin: 0 auto 24px; }\n    .price { font-size: 24px; font-weight: 800; color: ' + pal.accent + '; margin-bottom: 18px; }\n    .cta {\n      display: inline-block; padding: 14px 32px; border-radius: 14px;\n      background: ' + pal.btn + '; color: ' + pal.btnText + '; text-decoration: none;\n      font-weight: 800; font-size: 17px; box-shadow: 0 10px 24px rgba(0,0,0,0.25);\n    }\n    .features {\n      margin-top: 24px; background: ' + pal.card + '; border: 1px solid rgba(148,163,184,0.2);\n      border-radius: 20px; padding: 24px 26px;\n    }\n    .features h2 { margin-top: 0; font-size: 20px; color: ' + pal.accent + '; }\n    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 16px; }\n    footer { text-align: center; color: ' + pal.muted + '; font-size: 13px; margin-top: 28px; }\n  </style>\n</head>\n<body>\n  <div class="container">\n    <div class="nav">\n      <div class="brand">' + brand + '</div>\n      <a href="' + ctaUrl + '" class="cta" style="padding:9px 18px;font-size:14px;">' + ctaText + '</a>\n    </div>\n    <section class="hero">\n      ' + (badge ? '<div class="badge">' + badge + '</div>' : '') + '\n      <h1>' + title + '</h1>\n      <p class="sub">' + desc + '</p>\n      ' + (price ? '<div class="price">' + price + '</div>' : '') + '\n      <a href="' + ctaUrl + '" class="cta">' + ctaText + '</a>\n    </section>\n    ' + (feats.length ? '<section class="features">\n      <h2>' + featHeading + '</h2>\n      <ul>\n        ' + featItems + '\n      </ul>\n    </section>' : '') + '\n    <footer>© ' + new Date().getFullYear() + ' ' + brand + '</footer>\n  </div>\n</body>\n</html>';
+    }
+
+    function updatePreview() {
+      const frame = document.getElementById('lpFrame');
+      if (frame) {
+        frame.srcdoc = buildPageCode();
+      }
+    }
+
+    ['lpLang', 'lpTheme', 'lpBrand', 'lpBadge', 'lpTitle', 'lpDesc', 'lpFeats', 'lpPrice', 'lpCtaText', 'lpCtaUrl'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', updatePreview);
+        el.addEventListener('change', updatePreview);
+      }
+    });
+
+    document.getElementById('downloadHtmlBtn').addEventListener('click', function () {
+      const code = buildPageCode();
+      const blob = new Blob(['\uFEFF' + code], { type: 'text/html;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'landing_page.html';
+      a.click();
+      document.getElementById('lpStatus').textContent = isBrowserAr
+        ? 'landing_page.html downloaded successfully.'
+        : 'Downloaded landing_page.html successfully.';
+    });
+
+    document.getElementById('copyHtmlBtn').addEventListener('click', function () {
+      const code = buildPageCode();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code);
+      }
+      document.getElementById('lpStatus').textContent = isBrowserAr
+        ? 'Landing page full code copied.'
+        : 'Full HTML code copied to clipboard.';
+    });
+
+    updatePreview();
+  })();
+  </script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Smart Landing Page Builder runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Smart Landing Page Builder?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Smart Landing Page Builder free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="launch_kit_system.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Business & Launch Kit System</a>
+    <a href="legal_policy_generator.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Privacy Policy & Terms Generator</a>
+    <a href="media_pdf_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Image & PDF Studio</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Smart Landing Page Builder",
+    "description":  "Smart Landing Page Builder runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/landing_page_builder.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
+

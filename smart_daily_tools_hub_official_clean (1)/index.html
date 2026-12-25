@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Smart Daily Tools Hub</title>
+  <meta name="description" content="Smart Daily Tools Hub: 40 free browser-based tools and systems for finance, design, development, and productivity — fast, private, and no sign-up required." />
+  <meta name="keywords" content="smart tools, online utilities, budget calculator, qr code generator, password generator, unit converter, invoice generator, json formatter, color contrast studio, pwa tools" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/" />
+  <link rel="alternate" hreflang="en" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/" />
+  <link rel="alternate" hreflang="x-default" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/" />
+  <meta property="og:site_name" content="Smart Daily Tools Hub" />
+  <meta property="og:title" content="Smart Daily Tools Hub | Free Browser Utilities" />
+  <meta property="og:description" content="40 free browser-based tools and systems in one fast, private browser workspace with zero sign-up." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Smart Daily Tools Hub | Free Browser Utilities" />
+  <meta name="twitter:description" content="Fast, practical web tools that run directly in your browser." />
+  <meta name="google-site-verification" content="HRjJzTJ0dgaP19FUOUtNeN1xVvRYZ5ewBXTQSLmyodc" />
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Smart Daily Tools Hub",
+  "url": "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "en",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "40 free browser-based tools and systems for finance, design, development, and productivity — fast, private, and works directly in your browser.",
+  "image": "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/og-preview.png",
+  "screenshot": "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/og-preview.png"
+}
+  </script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(17, 25, 46, 0.74);
+      --surface-hover: rgba(25, 38, 70, 0.92);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(99, 102, 241, 0.58);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      position: relative;
+    }
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(115px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.44;
+    }
+    .orb-1 { width: 420px; height: 420px; top: -120px; right: -80px; background: #6366f1; }
+    .orb-2 { width: 380px; height: 380px; bottom: -120px; left: -80px; background: #06b6d4; }
+    .orb-3 { width: 300px; height: 300px; top: 38%; left: 42%; background: #a855f7; opacity: 0.22; }
+
+    .wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(17, 25, 46, 0.85);
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s, background 0.2s;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: #818cf8; }
+    .btn.install {
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      border: 0;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 34px 24px 28px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(18, 27, 51, 0.86), rgba(10, 15, 30, 0.76));
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      margin-bottom: 24px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #c7d2fe;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      margin-bottom: 14px;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #22d3ee;
+      box-shadow: 0 0 10px #22d3ee;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 4.4vw, 40px);
+      font-weight: 800;
+      background: linear-gradient(90deg, #ffffff 10%, #a5b4fc 55%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      margin: 0 auto 22px;
+      max-width: 640px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .search-box { max-width: 520px; margin: 0 auto; }
+    .search-box input {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(7, 11, 20, 0.78);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .search-box input:focus {
+      border-color: #67e8f9;
+      box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.18);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 18px auto 0;
+    }
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.75);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-btn:hover { border-color: #818cf8; color: #fff; }
+    .filter-btn.active {
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      overflow: hidden;
+      max-width: 380px;
+      width: 100%;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(600px circle at top right, rgba(99, 102, 241, 0.14), transparent 55%);
+      pointer-events: none;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      background: var(--surface-hover);
+      border-color: var(--border-glow);
+      box-shadow: 0 20px 45px rgba(2, 6, 23, 0.7), 0 0 24px rgba(99, 102, 241, 0.2);
+    }
+    .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .icon-box {
+      width: 46px; height: 46px;
+      border-radius: 13px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(6, 182, 212, 0.2));
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      font-size: 20px;
+    }
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.12);
+      color: #67e8f9;
+      border: 1px solid rgba(34, 211, 238, 0.28);
+    }
+    .card h2 { margin: 0 0 8px; font-size: 18px; font-weight: 700; line-height: 1.35; }
+    .card p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .cta { font-size: 13px; font-weight: 700; color: #a5b4fc; }
+
+    .note {
+      margin-top: 22px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(17, 25, 46, 0.65);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: 13px; }
+  </style>
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <meta property="og:image" content="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/og-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Smart Daily Tools Hub — 40 Free Browser-Based Tools &amp; Utilities" />
+  <meta name="twitter:image" content="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/og-preview.png" />
+  <meta name="twitter:image:alt" content="Smart Daily Tools Hub — 40 Free Browser-Based Tools &amp; Utilities" />
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="wrap">
+    <div class="topbar">
+      <div class="actions">
+        <button class="btn install" id="installBtn" type="button" onclick="installPWA()">Install App</button>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div class="chip"><span class="dot"></span> <span id="chipText">40 Free Tools • Fast &amp; Private • Works in Browser</span></div>
+      <h1 id="heroTitle">Smart Daily Tools Hub</h1>
+      <p id="heroSub">Fast, modern browser utilities for mobile and desktop — runs locally with zero sign-up and supports instant browser translation.</p>
+      <div class="search-box">
+        <input id="q" type="text" oninput="filterTools()" placeholder="Search tools... e.g. budget, speed, image, PDF, JSON" />
+      </div>
+      <div class="filters" id="categoryFilters">
+        <button type="button" class="filter-btn active" data-cat="all">All (40)</button>
+        <button type="button" class="filter-btn" data-cat="finance">Finance &amp; Business</button>
+        <button type="button" class="filter-btn" data-cat="design">Design &amp; Media</button>
+        <button type="button" class="filter-btn" data-cat="dev">Dev &amp; Web</button>
+        <button type="button" class="filter-btn" data-cat="productivity">Productivity</button>
+        <button type="button" class="filter-btn" data-cat="utilities">Utilities</button>
+      </div>
+    </section>
+
+    <section class="grid" id="grid">
+      <a class="card tool-item" data-cat="design" href="https://polished-disk-22a7.smartdailytoolshub.workers.dev/" target="_blank" rel="noopener noreferrer" style="border-color: rgba(212, 175, 55, 0.55); box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.16);">
+        <div>
+          <div class="card-top"><div class="icon-box">🧊</div><span class="tag" style="border-color: rgba(212, 175, 55, 0.5); color: #f3d267;">New · 3D</span></div>
+          <h2>MODESTUDIO 3D Mockup Studio</h2>
+          <p>100 free 3D product templates with 4K PNG/JPG/WebP, 360° video &amp; GLB, OBJ, STL, 3MF commercial packs. Zero watermarks.</p>
+        </div>
+        <span class="cta">Open Studio →</span>
+      </a>
+      <a class="card tool-item" data-cat="finance" href="tools/quick_calc.html">
+        <div>
+          <div class="card-top"><div class="icon-box">⚡</div><span class="tag">Ready</span></div>
+          <h2>Daily Budget Calculator</h2>
+          <p>Calculate remaining balance, daily allowance, and usage progress instantly.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="utilities" href="tools/net_speed.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🌐</div><span class="tag">Ready</span></div>
+          <h2>Internet Speed &amp; Signal Strength</h2>
+          <p>Test connection speed and evaluate network stability at your current location.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="design" href="tools/media_suite.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🖼️</div><span class="tag">Ready</span></div>
+          <h2>Image, PDF &amp; Screen Translate</h2>
+          <p>Compress, resize, convert images, build PDFs from images, and translate screen text.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="design" href="tools/universal_kit_studio.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🧩</div><span class="tag">Studio</span></div>
+          <h2>Universal Kit Studio</h2>
+          <p>Build interactive diagrams and modular kits with live preview and standalone JSON or HTML export.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="design" href="tools/color_contrast_studio.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🎨</div><span class="tag">Design</span></div>
+          <h2>Color &amp; Contrast Studio</h2>
+          <p>Generate harmonious color palettes, CSS gradients, and WCAG contrast checks locally in your browser.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="design" href="tools/chart_graph_maker.html">
+        <div>
+          <div class="card-top"><div class="icon-box">📊</div><span class="tag">Data</span></div>
+          <h2>Chart &amp; Graph Studio</h2>
+          <p>Create interactive bar, line, and pie charts and export high-resolution PNG images instantly.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="finance" href="tools/contract_agreement_builder.html">
+        <div>
+          <div class="card-top"><div class="icon-box">📝</div><span class="tag">Business</span></div>
+          <h2>Freelance Contract Builder</h2>
+          <p>Draft service agreements and NDAs cleanly and copy or print them as PDFs immediately.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="finance" href="tools/ecommerce_profit_hub.html">
+        <div>
+          <div class="card-top"><div class="icon-box">💰</div><span class="tag">Finance</span></div>
+          <h2>Pricing &amp; Margin Hub</h2>
+          <p>Calculate discounted prices, unit costs, net profit margins, and break-even sales targets.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="utilities" href="tools/legal_policy_generator.html">
+        <div>
+          <div class="card-top"><div class="icon-box">⚖️</div><span class="tag">Legal</span></div>
+          <h2>Policy &amp; Terms Generator</h2>
+          <p>Generate Privacy Policy and Terms of Service pages for websites and apps with HTML export.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="dev" href="tools/text_diff_comparator.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🔍</div><span class="tag">Code</span></div>
+          <h2>Text Diff Studio</h2>
+          <p>Compare two texts or code versions line by line to spot additions and deletions quickly.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="design" href="tools/social_card_designer.html">
+        <div>
+          <div class="card-top"><div class="icon-box">📱</div><span class="tag">Media</span></div>
+          <h2>Social Card Studio</h2>
+          <p>Design social media posts and thumbnails in preset dimensions and export PNG files instantly.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="dev" href="tools/regex_url_lab.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🧪</div><span class="tag">Dev</span></div>
+          <h2>Regex &amp; URL Lab</h2>
+          <p>Test regular expression patterns and inspect URLs and query parameters locally.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="design" href="tools/audio_voice_studio.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🎙️</div><span class="tag">Audio</span></div>
+          <h2>Voice &amp; Waveform Studio</h2>
+          <p>Record voice notes, monitor live audio waveforms, and download your recordings.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="utilities" href="tools/qibla.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🧭</div><span class="tag">Ready</span></div>
+          <h2>Smart Qibla Finder</h2>
+          <p>Interactive compass and live arrow to calculate Qibla direction and distance via GPS or city selection.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="design" href="tools/image_translate.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🔤</div><span class="tag">OCR</span></div>
+          <h2>Image Text Translator (OCR)</h2>
+          <p>Extract text from uploaded or pasted images via OCR and translate it across multiple languages.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="utilities" href="tools/qr_generator.html">
+        <div>
+          <div class="card-top"><div class="icon-box">📲</div><span class="tag">Ready</span></div>
+          <h2>Pro QR Code Generator</h2>
+          <p>Create custom QR codes for links, WhatsApp, and Wi-Fi networks with color options and PNG download.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="utilities" href="tools/password_gen.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🔐</div><span class="tag">Security</span></div>
+          <h2>Password Generator &amp; Checker</h2>
+          <p>Generate strong random passwords and test password strength locally with instant copy and security meter.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="productivity" href="tools/word_counter.html">
+        <div>
+          <div class="card-top"><div class="icon-box">✍️</div><span class="tag">Writing</span></div>
+          <h2>Word &amp; Character Counter</h2>
+          <p>Count words, characters, sentences, paragraphs, and estimated reading time for any text.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="utilities" href="tools/unit_converter.html">
+        <div>
+          <div class="card-top"><div class="icon-box">📐</div><span class="tag">Ready</span></div>
+          <h2>Universal Unit Converter</h2>
+          <p>Instant, accurate conversions across length, weight, area, temperature, and digital data units.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="finance" href="tools/invoice_generator.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🧾</div><span class="tag">Business</span></div>
+          <h2>Quick Invoice Generator</h2>
+          <p>Build professional invoices with automatic totals, tax, and discount calculations ready for PDF print.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="dev" href="tools/json_base64.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🧬</div><span class="tag">Dev</span></div>
+          <h2>JSON &amp; Base64 Formatter</h2>
+          <p>Format, validate, and minify JSON data, plus encode and decode UTF-8 Base64 strings.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="utilities" href="tools/wifi_cards.html">
+        <div>
+          <div class="card-top"><div class="icon-box">📶</div><span class="tag">Network</span></div>
+          <h2>Wi-Fi Voucher Generator</h2>
+          <p>Generate unique batches of 50 or 100+ Wi-Fi vouchers by tier with print support and TXT/CSV export.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="finance" href="tools/finance_system.html">
+        <div>
+          <div class="card-top"><div class="icon-box">💳</div><span class="tag">System</span></div>
+          <h2>Personal Finance &amp; Budget Planner</h2>
+          <p>Manage monthly budgets, expenses, loans, installments, and Zakat in multiple currencies locally.</p>
+        </div>
+        <span class="cta">Open System →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="productivity" href="tools/productivity_system.html">
+        <div>
+          <div class="card-top"><div class="icon-box">⏱️</div><span class="tag">System</span></div>
+          <h2>Productivity &amp; Time Manager</h2>
+          <p>Focus timer, daily tasks, GPA calculator, age calculator, and time-zone tools locally in your browser.</p>
+        </div>
+        <span class="cta">Open System →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="design" href="tools/media_pdf_studio.html">
+        <div>
+          <div class="card-top"><div class="icon-box">📄</div><span class="tag">Studio</span></div>
+          <h2>Media, Files &amp; PDF Studio</h2>
+          <p>Convert and compress images, create PDFs from images, and export text or files locally.</p>
+        </div>
+        <span class="cta">Open System →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="productivity" href="tools/resume_templates_system.html">
+        <div>
+          <div class="card-top"><div class="icon-box">📋</div><span class="tag">System</span></div>
+          <h2>Resume, Letters &amp; Templates Hub</h2>
+          <p>Build resumes, cover letters, and ready-to-use templates locally with instant PDF printing.</p>
+        </div>
+        <span class="cta">Open System →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="design" href="tools/ai_product_studio.html">
+        <div>
+          <div class="card-top"><div class="icon-box">✨</div><span class="tag">AI</span></div>
+          <h2>AI Product &amp; Content Studio</h2>
+          <p>Create product scene concepts, AI prompts, and marketing headlines locally in your browser.</p>
+        </div>
+        <span class="cta">Open System →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="design" href="tools/video_subtitle_studio.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🎬</div><span class="tag">Video · AI</span></div>
+          <h2>Multi-Language Subtitle Studio</h2>
+          <p>Preview video with live subtitles, translate lines across languages, and export SRT and VTT files.</p>
+        </div>
+        <span class="cta">Open System →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="dev" href="tools/json_api_tester.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🔌</div><span class="tag">Dev</span></div>
+          <h2>JSON &amp; API Tester</h2>
+          <p>Test API responses, format JSON payloads, and inspect endpoints directly in your browser.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="utilities" href="tools/us_everyday_calc.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🧮</div><span class="tag">Ready</span></div>
+          <h2>Everyday Quick Calc</h2>
+          <p>Fast, practical calculations for hourly pay, tips, sales tax, and bill splitting.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="dev" href="tools/landing_page_builder.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🚀</div><span class="tag">System</span></div>
+          <h2>Quick Landing Page Builder</h2>
+          <p>Design high-converting landing pages with live preview and instant standalone HTML export.</p>
+        </div>
+        <span class="cta">Open System →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="finance" href="tools/launch_kit_system.html">
+        <div>
+          <div class="card-top"><div class="icon-box">📦</div><span class="tag">Popular</span></div>
+          <h2>Project &amp; Service Launch Kit</h2>
+          <p>Launch checklist, pricing and profit calculator, and custom build package estimator.</p>
+        </div>
+        <span class="cta">Open System →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="design" href="tools/faceless_video_planner.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🎥</div><span class="tag">Video</span></div>
+          <h2>Faceless Video Script Planner</h2>
+          <p>Generate scene breakdowns, voiceover scripts, B-roll prompts, and SEO video titles locally.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="finance" href="tools/ai_token_cost_tracker.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🤖</div><span class="tag">AI</span></div>
+          <h2>AI Token Cost Tracker</h2>
+          <p>Calculate token usage, session costs, and budget limits with local report exports.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="dev" href="tools/incident_bug_tracker_log.html">
+        <div>
+          <div class="card-top"><div class="icon-box">🐛</div><span class="tag">Ops</span></div>
+          <h2>Bug &amp; Incident Log</h2>
+          <p>Track bugs and incidents, assign severity, status, and root cause, and export logs locally.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="finance" href="tools/website_cost_estimator.html">
+        <div>
+          <div class="card-top"><div class="icon-box">💵</div><span class="tag">Finance</span></div>
+          <h2>Website Cost Estimator</h2>
+          <p>Estimate website build, launch, monthly, and annual costs against your target budget.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="dev" href="tools/web_launch_config_builder.html">
+        <div>
+          <div class="card-top"><div class="icon-box">⚙️</div><span class="tag">Web</span></div>
+          <h2>Web Launch Config Builder</h2>
+          <p>Generate robots.txt, sitemap.xml, and meta tags while checking site launch readiness.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="productivity" href="tools/fraction_ratio_quick_calc.html">
+        <div>
+          <div class="card-top"><div class="icon-box">➗</div><span class="tag">Math</span></div>
+          <h2>Fraction &amp; Ratio Calc</h2>
+          <p>Simplify fractions, solve ratios, scale recipe quantities, and convert to decimals or percentages.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+
+      <a class="card tool-item" data-cat="productivity" href="tools/points_value_stats_calc.html">
+        <div>
+          <div class="card-top"><div class="icon-box">📈</div><span class="tag">Stats</span></div>
+          <h2>Points &amp; Stats Calculator</h2>
+          <p>Compare reward points vs. cash value and compute mean, median, and standard deviation locally.</p>
+        </div>
+        <span class="cta">Open Tool →</span>
+      </a>
+    </section>
+    <footer id="footerText">
+      <div>Smart Daily Tools Hub — Free Browser Utilities</div>
+      <div style="margin-top:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-size:12.5px;">
+        <a href="./about.html" style="color:#94a3b8;text-decoration:none;">About</a>
+        <a href="./privacy.html" style="color:#94a3b8;text-decoration:none;">Privacy Policy</a>
+        <a href="./terms.html" style="color:#94a3b8;text-decoration:none;">Terms of Service</a>
+        <a href="./contact.html" style="color:#94a3b8;text-decoration:none;">Contact</a>
+        <a href="mailto:alkhalidcybergroup@gmail.com" style="color:#94a3b8;text-decoration:none;">alkhalidcybergroup@gmail.com</a>
+        <a href="https://polished-disk-22a7.smartdailytoolshub.workers.dev/" target="_blank" rel="noopener noreferrer" style="color:#67e8f9;text-decoration:none;">MODESTUDIO 3D ↗</a>
+      </div>
+      <div id="share-platform-box" style="max-width:620px;margin:18px auto 0;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.10);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;">
+        <span style="font-size:0.9rem;color:#cbd5e1;">Share this platform:</span>
+        <button type="button" id="copy-platform-link-btn" style="padding:7px 13px;border-radius:10px;cursor:pointer;font-weight:600;color:#ffffff;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.22);">Copy Link</button>
+        <button type="button" id="native-share-platform-btn" style="padding:7px 13px;border-radius:10px;cursor:pointer;font-weight:600;color:#ffffff;background:rgba(59,130,246,0.22);border:1px solid rgba(59,130,246,0.55);">Share Now</button>
+        <span id="share-platform-status" style="font-size:0.84rem;color:#67e8f9;"></span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    let activeCategory = 'all';
+
+    function filterTools() {
+      const val = (document.getElementById("q").value || "").trim().toLowerCase();
+      document.querySelectorAll(".tool-item").forEach(el => {
+        const matchText = !val || el.innerText.toLowerCase().includes(val);
+        const matchCat = activeCategory === 'all' || el.dataset.cat === activeCategory;
+        el.style.display = (matchText && matchCat) ? "" : "none";
+      });
+    }
+
+    document.querySelectorAll('#categoryFilters .filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#categoryFilters .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.dataset.cat || 'all';
+        filterTools();
+      });
+    });
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    async function installPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        alert("To install this app on your device, open the browser menu and select Add to Home Screen or Install App.");
+      }
+    }
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    (function () {
+      var targetUrl = 'https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev';
+      var copyBtn = document.getElementById('copy-platform-link-btn');
+      var shareBtn = document.getElementById('native-share-platform-btn');
+      var statusEl = document.getElementById('share-platform-status');
+
+      function getShareUrl() {
+        if (window.location && window.location.protocol && window.location.protocol.indexOf('http') === 0) {
+          return window.location.href;
+        }
+        return targetUrl;
+      }
+
+      function setStatus(msg) {
+        if (statusEl) statusEl.textContent = msg;
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var url = getShareUrl();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function () {
+              setStatus('Platform link copied!');
+            }).catch(function () {
+              setStatus(url);
+            });
+          } else {
+            setStatus(url);
+          }
+        });
+      }
+
+      if (shareBtn) {
+        shareBtn.addEventListener('click', function () {
+          var url = getShareUrl();
+          if (navigator.share) {
+            navigator.share({
+              title: document.title || 'Smart Daily Tools Hub',
+              url: url
+            }).then(function () {
+              setStatus('Shared!');
+            }).catch(function () {});
+          } else {
+            window.open('https://wa.me/?text=' + encodeURIComponent(url), '_blank', 'noopener,noreferrer');
+          }
+        });
+      }
+    })();
+</script>
+  <script src="i18n.js"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+  <!-- Cookie Consent Notice -->
+  <div id="cookieConsentBanner" style="display:none;position:fixed;bottom:16px;right:16px;left:16px;max-width:440px;margin-left:auto;z-index:9999;background:rgba(15,23,42,0.96);border:1px solid rgba(129,140,248,0.45);border-radius:14px;padding:14px 16px;color:#e2e8f0;font-size:13px;line-height:1.55;box-shadow:0 18px 40px rgba(0,0,0,0.55);backdrop-filter:blur(10px);">
+    <p style="margin:0 0 10px 0;">
+      We use cookies and local storage to save preferences and support free advertising partners. Your tool data stays private in your browser.
+      <a href="./privacy.html" style="color:#67e8f9;text-decoration:underline;">Privacy Policy</a>
+    </p>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button id="cookieDeclineBtn" type="button" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:transparent;color:#cbd5e1;font-weight:600;cursor:pointer;">Essential Only</button>
+      <button id="cookieAcceptBtn" type="button" style="padding:6px 14px;border-radius:8px;border:0;background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;font-weight:700;cursor:pointer;">Accept</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      try {
+        var key = 'smart_tools_cookie_consent';
+        var banner = document.getElementById('cookieConsentBanner');
+        if (!banner || localStorage.getItem(key)) return;
+        banner.style.display = 'block';
+        document.getElementById('cookieAcceptBtn').onclick = function () { localStorage.setItem(key, 'accepted'); banner.style.display = 'none'; };
+        document.getElementById('cookieDeclineBtn').onclick = function () { localStorage.setItem(key, 'essential'); banner.style.display = 'none'; };
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

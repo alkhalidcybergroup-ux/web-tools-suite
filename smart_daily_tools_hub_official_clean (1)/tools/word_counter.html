@@ -1,0 +1,269 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word & Character Counter</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .back-link {
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      padding: 14px 12px;
+      border-radius: 14px;
+      background: rgba(17,24,39,0.8);
+      border: 1px solid rgba(255,255,255,0.12);
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #34d399;
+      margin-bottom: 4px;
+    }
+    .stat-lbl {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: #111827;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      line-height: 1.7;
+      resize: vertical;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    button {
+      font-family: inherit;
+      color: #ffffff;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: #111827;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btn-copy { background: rgba(59,130,246,0.24); border-color: rgba(59,130,246,0.65); }
+    .btn-clear { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.55); }
+    .status {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #93c5fd;
+    }
+  </style>
+  <meta name="description" content="Use Word &amp; Character Counter free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/word_counter.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <a class="back-link" href="../index.html">← Back to Hub</a>
+      <span style="font-size:0.85rem;color:#94a3b8;">Instant Text Analysis</span>
+    </div>
+
+    <h1 style="margin:0 0 6px 0;font-size:1.3rem;">Word & Character Counter</h1>
+    <p style="margin:0 0 16px 0;color:#94a3b8;font-size:0.92rem;">Type or paste any text to count words, characters, sentences, paragraphs, and reading time.</p>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div id="st-words" class="stat-num">0</div>
+        <div class="stat-lbl">Words</div>
+      </div>
+      <div class="stat-card">
+        <div id="st-chars" class="stat-num">0</div>
+        <div class="stat-lbl">Characters (with spaces)</div>
+      </div>
+      <div class="stat-card">
+        <div id="st-chars-nospace" class="stat-num">0</div>
+        <div class="stat-lbl">Characters (no spaces)</div>
+      </div>
+      <div class="stat-card">
+        <div id="st-sentences" class="stat-num">0</div>
+        <div class="stat-lbl">Sentences</div>
+      </div>
+      <div class="stat-card">
+        <div id="st-paragraphs" class="stat-num">0</div>
+        <div class="stat-lbl">Paragraphs</div>
+      </div>
+      <div class="stat-card">
+        <div id="st-read" class="stat-num">0 s</div>
+        <div class="stat-lbl">Reading Time (~200 wpm)</div>
+      </div>
+    </div>
+
+    <textarea id="wc-input" placeholder="Type or paste text here to start counting..."></textarea>
+
+    <div class="btn-row">
+      <button type="button" id="wc-copy" class="btn-copy">Copy Text</button>
+      <button type="button" id="wc-clear" class="btn-clear">Clear Text</button>
+    </div>
+
+    <div id="wc-status" class="status">Updates automatically as you type.</div>
+  </div>
+
+  <script>
+  (function () {
+    var inputEl = document.getElementById('wc-input');
+    var wordsEl = document.getElementById('st-words');
+    var charsEl = document.getElementById('st-chars');
+    var charsNoSpaceEl = document.getElementById('st-chars-nospace');
+    var sentencesEl = document.getElementById('st-sentences');
+    var paragraphsEl = document.getElementById('st-paragraphs');
+    var readEl = document.getElementById('st-read');
+    var copyBtn = document.getElementById('wc-copy');
+    var clearBtn = document.getElementById('wc-clear');
+    var statusEl = document.getElementById('wc-status');
+
+    function formatReadTime(wordsCount) {
+      if (wordsCount === 0) return '0 s';
+      var totalSec = Math.max(1, Math.round((wordsCount / 200) * 60));
+      if (totalSec < 60) return totalSec + ' s';
+      var mins = Math.floor(totalSec / 60);
+      var secs = totalSec % 60;
+      return secs ? (mins + 'm ' + secs + 's') : (mins + 'm');
+    }
+
+    function updateStats() {
+      var text = inputEl.value || '';
+      var trimmed = text.trim();
+
+      var words = trimmed ? trimmed.split(/\s+/).filter(Boolean) : [];
+      var wordCount = words.length;
+      var charCount = text.length;
+      var charNoSpace = text.replace(/\s+/g, '').length;
+
+      var sentenceMatches = trimmed ? trimmed.match(/[^.!?؟۔\n]+[.!?؟۔]+/g) : null;
+      var sentenceCount = sentenceMatches ? sentenceMatches.length : (trimmed ? 1 : 0);
+
+      var paragraphs = trimmed ? trimmed.split(/\n\s*\n|\n/).map(function (p) { return p.trim(); }).filter(Boolean) : [];
+      var paragraphCount = paragraphs.length;
+
+      wordsEl.textContent = wordCount.toLocaleString();
+      charsEl.textContent = charCount.toLocaleString();
+      charsNoSpaceEl.textContent = charNoSpace.toLocaleString();
+      sentencesEl.textContent = sentenceCount.toLocaleString();
+      paragraphsEl.textContent = paragraphCount.toLocaleString();
+      readEl.textContent = formatReadTime(wordCount);
+    }
+
+    inputEl.addEventListener('input', updateStats);
+
+    copyBtn.addEventListener('click', function () {
+      if (!inputEl.value) return;
+      navigator.clipboard.writeText(inputEl.value).then(function () {
+        statusEl.textContent = 'Text copied to clipboard.';
+      }).catch(function () {
+        inputEl.select();
+        document.execCommand('copy');
+        statusEl.textContent = 'Text copied.';
+      });
+    });
+
+    clearBtn.addEventListener('click', function () {
+      inputEl.value = '';
+      updateStats();
+      statusEl.textContent = 'Text cleared.';
+    });
+
+    updateStats();
+  })();
+  </script>
+<script src="../i18n.js"></script>
+
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Word & Character Counter runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Word & Character Counter?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Word & Character Counter free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="ai_product_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">AI Product & Content Studio</a>
+    <a href="ai_token_cost_tracker.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">AI Token Cost Tracker</a>
+    <a href="audio_voice_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Audio Voice Recorder & Waveform Studio</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Word \u0026 Character Counter",
+    "description":  "Word \u0026 Character Counter runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/word_counter.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

@@ -1,0 +1,330 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Audio Voice Recorder & Waveform Studio</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-2: #182340;
+    --text: #eef2ff;
+    --muted: #9aa7c7;
+    --accent: #38bdf8;
+    --rec: #ef4444;
+    --ok: #4ade80;
+    --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #132347, var(--bg) 56%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  .container { max-width: 1120px; margin: 0 auto; padding: 22px 16px 46px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 1.38rem; }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  select, button {
+    font-family: inherit; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); padding: 9px 14px; font-size: 0.92rem;
+  }
+  button { cursor: pointer; font-weight: 600; transition: transform 0.12s ease, opacity 0.15s ease; }
+  button:hover:not(:disabled) { opacity: 0.93; transform: translateY(-1px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-rec { background: var(--rec); border: none; color: #fff; }
+  .btn-stop { background: #334155; border: none; color: #fff; }
+  .btn-save { background: #16a34a; border: none; color: #fff; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  canvas {
+    width: 100%; height: 190px; border-radius: 12px; border: 1px solid var(--border);
+    background: #080d1a; display: block; margin-top: 12px;
+  }
+  .status { margin-top: 10px; font-size: 0.9rem; color: var(--accent); font-family: monospace; }
+  audio { width: 100%; margin-top: 14px; border-radius: 10px; }
+</style>
+  <meta name="description" content="Use Audio Voice Recorder &amp; Waveform Studio free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/audio_voice_studio.html" />
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1 id="t-title">Audio Voice & Waveform Studio</h1>
+      <p class="subtitle" id="t-sub">Record voice notes, monitor live waveforms, and download audio locally.</p>
+    </div>
+    <select id="langSelect" aria-label="Language">
+      <option value="ar">Arabic (RTL)</option>
+      <option value="en">English (LTR)</option>
+      <option value="es">Español (LTR)</option>
+      <option value="fr">Français (LTR)</option>
+    </select>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <button class="btn-rec" id="btnRecord" type="button">Start Recording</button>
+      <button class="btn-stop" id="btnStop" type="button" disabled>Stop</button>
+      <button class="btn-save" id="btnDownload" type="button" disabled>Download Audio</button>
+    </div>
+    <div class="status" id="statusText">00:00</div>
+    <canvas id="waveCanvas" width="1040" height="190"></canvas>
+    <audio id="audioPlayer" controls></audio>
+  </div>
+</div>
+
+<script>
+(function () {
+  const I18N = {
+    ar: {
+      dir: "rtl",
+      title: "Audio Voice & Waveform Studio",
+      sub: "Record voice notes, monitor live waveforms, and download audio locally.",
+      record: "Start Recording",
+      stop: "Stop",
+      download: "Download Audio",
+      ready: "Ready to record",
+      recording: "Recording...",
+      done: "Recorded — ready to play and download",
+      micErr: "Microphone access denied or recording unsupported."
+    },
+    en: {
+      dir: "ltr",
+      title: "Audio Voice Recorder & Waveform Studio",
+      sub: "Record voice notes, watch live audio waveforms, and play or download locally.",
+      record: "Start Recording",
+      stop: "Stop",
+      download: "Download Audio",
+      ready: "Ready to record",
+      recording: "Recording",
+      done: "Recorded — ready to play & download",
+      micErr: "Microphone permission denied or MediaRecorder unsupported"
+    },
+    es: {
+      dir: "ltr",
+      title: "Grabadora de Voz y Ondas de Audio",
+      sub: "Graba notas de voz, observa la onda en vivo y reproduce o descarga localmente.",
+      record: "Grabar",
+      stop: "Detener",
+      download: "Descargar Audio",
+      ready: "Listo para grabar",
+      recording: "Grabando",
+      done: "Grabación lista",
+      micErr: "No se pudo acceder al micrófono"
+    },
+    fr: {
+      dir: "ltr",
+      title: "Enregistreur Vocal et Analyseur d'Onde",
+      sub: "Enregistrez des notes vocales, visualisez l'onde en direct et téléchargez.",
+      record: "Enregistrer",
+      stop: "Arrêter",
+      download: "Télécharger",
+      ready: "Prêt à enregistrer",
+      recording: "Enregistrement",
+      done: "Enregistrement prêt",
+      micErr: "Accès au microphone indisponible"
+    }
+  };
+
+  let lang = "en";
+  if (!I18N[lang]) lang = "ar";
+
+  let mediaRecorder = null;
+  let chunks = [];
+  let audioBlob = null;
+  let audioUrl = null;
+  let audioCtx = null;
+  let analyser = null;
+  let rafId = null;
+  let timerId = null;
+  let seconds = 0;
+
+  const canvas = document.getElementById("waveCanvas");
+  const ctx = canvas.getContext("2d");
+
+  function fmtTime(s) {
+    const m = String(Math.floor(s / 60)).padStart(2, "0");
+    const r = String(s % 60).padStart(2, "0");
+    return `${m}:${r}`;
+  }
+
+  function drawIdle() {
+    ctx.fillStyle = "#080d1a";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "rgba(56,189,248,0.45)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, canvas.height / 2);
+    ctx.lineTo(canvas.width, canvas.height / 2);
+    ctx.stroke();
+  }
+
+  function drawWave() {
+    if (!analyser) return;
+    const len = analyser.frequencyBinCount;
+    const data = new Uint8Array(len);
+    analyser.getByteTimeDomainData(data);
+
+    ctx.fillStyle = "#080d1a";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#38bdf8";
+    ctx.beginPath();
+
+    const slice = canvas.width / len;
+    let x = 0;
+    for (let i = 0; i < len; i++) {
+      const v = data[i] / 128.0;
+      const y = (v * canvas.height) / 2;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+      x += slice;
+    }
+    ctx.lineTo(canvas.width, canvas.height / 2);
+    ctx.stroke();
+    rafId = requestAnimationFrame(drawWave);
+  }
+
+  function applyLang() {
+    const d = I18N[lang] || I18N.ar;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = d.dir;
+    document.getElementById("langSelect").value = lang;
+    document.getElementById("t-title").textContent = d.title;
+    document.getElementById("t-sub").textContent = d.sub;
+    document.getElementById("btnRecord").textContent = d.record;
+    document.getElementById("btnStop").textContent = d.stop;
+    document.getElementById("btnDownload").textContent = d.download;
+    if (!mediaRecorder || mediaRecorder.state === "inactive") {
+      document.getElementById("statusText").textContent = `${audioBlob ? d.done : d.ready} — ${fmtTime(seconds)}`;
+    }
+  }
+
+  document.getElementById("langSelect").addEventListener("change", e => { lang = e.target.value; applyLang(); });
+
+  document.getElementById("btnRecord").addEventListener("click", async () => {
+    const d = I18N[lang] || I18N.ar;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      chunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        audioCtx = new AudioContextClass();
+        const src = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 2048;
+        src.connect(analyser);
+        drawWave();
+      }
+
+      mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        cancelAnimationFrame(rafId);
+        clearInterval(timerId);
+        stream.getTracks().forEach(t => t.stop());
+        if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+        analyser = null;
+        drawIdle();
+
+        const mime = mediaRecorder.mimeType || "audio/webm";
+        audioBlob = new Blob(chunks, { type: mime });
+        if (audioUrl) URL.revokeObjectURL(audioUrl);
+        audioUrl = URL.createObjectURL(audioBlob);
+        document.getElementById("audioPlayer").src = audioUrl;
+        document.getElementById("btnDownload").disabled = false;
+        document.getElementById("statusText").textContent = `${d.done} — ${fmtTime(seconds)}`;
+      };
+
+      seconds = 0;
+      mediaRecorder.start();
+      document.getElementById("btnRecord").disabled = true;
+      document.getElementById("btnStop").disabled = false;
+      document.getElementById("statusText").textContent = `${d.recording} — ${fmtTime(seconds)}`;
+
+      timerId = setInterval(() => {
+        seconds++;
+        document.getElementById("statusText").textContent = `${d.recording} — ${fmtTime(seconds)}`;
+      }, 1000);
+    } catch (_) {
+      document.getElementById("statusText").textContent = d.micErr;
+    }
+  });
+
+  document.getElementById("btnStop").addEventListener("click", () => {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+      document.getElementById("btnRecord").disabled = false;
+      document.getElementById("btnStop").disabled = true;
+    }
+  });
+
+  document.getElementById("btnDownload").addEventListener("click", () => {
+    if (!audioUrl) return;
+    const a = document.createElement("a");
+    a.href = audioUrl;
+    a.download = "voice_recording.webm";
+    a.click();
+  });
+
+  drawIdle();
+  applyLang();
+})();
+</script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Audio Voice Recorder & Waveform Studio runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Audio Voice Recorder & Waveform Studio?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Audio Voice Recorder & Waveform Studio free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="chart_graph_maker.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Chart & Graph Studio</a>
+    <a href="color_contrast_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Color, Gradient & Contrast Studio</a>
+    <a href="contract_agreement_builder.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Contract & Agreement Builder</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Audio Voice Recorder \u0026 Waveform Studio",
+    "description":  "Audio Voice Recorder \u0026 Waveform Studio runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/audio_voice_studio.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

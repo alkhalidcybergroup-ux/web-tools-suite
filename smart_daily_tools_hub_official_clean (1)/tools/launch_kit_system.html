@@ -1,0 +1,355 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business & Launch Kit System</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #111b2e;
+      --card-2: #16233b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --gold: #f59e0b;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #132544, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 20px;
+    }
+    .brand { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn, select, input, textarea {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 13px; font-size: 14px; outline: none; font-family: inherit;
+    }
+    .btn { cursor: pointer; font-weight: 700; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none; color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff; }
+    .btn-pay {
+      background: linear-gradient(135deg, #f59e0b, #d97706); border: none; color: #0f172a;
+      font-size: 16px; padding: 12px 26px; border-radius: 12px; font-weight: 900;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .out-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; white-space: pre-wrap; line-height: 1.8; margin-top: 12px; font-size: 14px;
+    }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .kpi { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 20px; font-weight: 800; color: #38bdf8; margin-top: 4px; }
+    .paid-box {
+      margin-top: 20px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(245,158,11,0.14));
+      border: 1px solid rgba(245,158,11,0.45);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .paid-box h3 { margin: 0 0 8px; color: #fbbf24; font-size: 20px; }
+    .paid-list { margin: 10px 0 18px; padding-inline-start: 20px; line-height: 1.9; color: #e2e8f0; }
+  </style>
+  <meta name="description" content="Use Business &amp; Launch Kit System free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/launch_kit_system.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand" data-t="title">Business & Launch Kit System</div>
+      <div class="actions">
+        
+        <a href="../index.html" class="btn" data-t="home">Back to Home</a>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- LAUNCH ROADMAP & OFFER GENERATOR -->
+      <div class="card">
+        <h3 data-t="planTitle">Launch Plan & Promo Proposal Generator</h3>
+        <div class="form-row">
+          <div>
+            <label data-t="projNameLbl">Project or Service Name</label>
+            <input type="text" id="lkName" value="Luxury Gifts & Fragrance Store" />
+          </div>
+          <div>
+            <label data-t="audienceLbl">Target Audience</label>
+            <input type="text" id="lkAud" value="Gift shoppers & premium buyers" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label data-t="goalLbl">Launch Goal</label>
+            <select id="lkGoal">
+              <option value="sales" data-t="gSales">Drive Fast Sales</option>
+              <option value="leads" data-t="gLeads">Collect Customer Orders & Inquiries</option>
+              <option value="brand" data-t="gBrand">Build Brand Presence & Identity</option>
+            </select>
+          </div>
+          <div>
+            <label data-t="daysLbl">Target Launch Timeline (days)</label>
+            <input type="number" id="lkDays" value="7" min="1" max="90" />
+          </div>
+        </div>
+        <div class="actions">
+          <button id="genPlanBtn" class="btn btn-primary" type="button" data-t="genPlanBtn">Generate Launch Plan</button>
+          <button id="copyPlanBtn" class="btn btn-success" type="button" data-t="copyBtn">Copy Plan</button>
+        </div>
+        <div id="planOut" class="out-box"></div>
+      </div>
+
+      <!-- PRICING & PROFIT CALCULATOR -->
+      <div class="card">
+        <h3 data-t="priceCalcTitle">Pricing, Margin & Break-Even Calculator</h3>
+        <div class="form-row">
+          <div>
+            <label data-t="costLbl">Unit / Service Cost ($)</label>
+            <input type="number" id="lkCost" value="25" min="0" step="0.5" />
+          </div>
+          <div>
+            <label data-t="sellLbl">Suggested Selling Price ($)</label>
+            <input type="number" id="lkSell" value="65" min="0" step="0.5" />
+          </div>
+          <div>
+            <label data-t="adsLbl">Marketing / Launch Budget ($)</label>
+            <input type="number" id="lkAds" value="200" min="0" step="10" />
+          </div>
+        </div>
+        <button id="calcProfitBtn" class="btn btn-primary" type="button" data-t="calcBtn">Calculate Results</button>
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="lbl" data-t="profitUnitLbl">Unit Profit</div>
+            <div class="val" id="kpiUnit">$40.00</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl" data-t="marginLbl">Profit Margin</div>
+            <div class="val" id="kpiMargin">61.5%</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl" data-t="breakevenLbl">Units to Cover Launch</div>
+            <div class="val" id="kpiBe">5</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- END OF SYSTEM: PAID PACKAGE & DIRECT contact PAY CTA -->
+    <div class="paid-box">
+      <h3 data-t="paidTitle">Full Version & Custom Implementation for Businesses</h3>
+      <p style="margin:0;color:#cbd5e1;line-height:1.7;" data-t="paidDesc">
+        Want a complete launch package or a custom tool/script? Reach out directly to discuss requirements and payment.
+      </p>
+      <ul class="paid-list">
+        <li data-t="pItem1">Complete launch plan + landing page + custom marketing copy for your project.</li>
+        <li data-t="pItem2">Practical planning tools and checklists for digital launches.</li>
+        <li data-t="pItem3">Clear, flexible payment agreement before starting.</li>
+      </ul>
+      <div class="actions">
+        
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const SUPPORT_EMAIL = 'alkhalidcybergroup@gmail.com';
+    const STRINGS = {
+      ar: {
+        title: 'Business & Launch Kit System',
+        home: 'Back to Home',
+        planTitle: 'Launch Plan & Promo Proposal Generator',
+        projNameLbl: 'Project or Service Name',
+        audienceLbl: 'Target Audience',
+        goalLbl: 'Launch Goal',
+        gSales: 'Drive Fast Sales',
+        gLeads: 'Collect Customer Orders & Inquiries',
+        gBrand: 'Build Brand Presence & Identity',
+        daysLbl: 'Target Launch Timeline (days)',
+        genPlanBtn: 'Generate Launch Plan',
+        copyBtn: 'Copy Text',
+        priceCalcTitle: 'Pricing, Margin & Break-Even Calculator',
+        costLbl: 'Unit / Service Cost ($)',
+        sellLbl: 'Suggested Selling Price ($)',
+        adsLbl: 'Marketing / Launch Budget ($)',
+        calcBtn: 'Calculate Results',
+        profitUnitLbl: 'Unit Profit',
+        marginLbl: 'Profit Margin',
+        breakevenLbl: 'Units to Cover Launch',
+        paidTitle: 'Full Version & Custom Implementation for Businesses',
+        paidDesc: 'Want a complete launch package or a custom tool/script? Reach out directly to discuss requirements and payment.',
+        pItem1: 'Complete launch plan + landing page + custom marketing copy for your project.',
+        pItem2: 'Practical planning tools and checklists for digital launches.',
+        pItem3: 'Clear, flexible payment agreement before starting.',
+        payBtn: 'Pay'
+      },
+      en: {
+        title: 'Business & Launch Kit System',
+        home: 'Back to Home',
+        planTitle: 'Launch Plan & Offer Generator',
+        projNameLbl: 'Project or Service Name',
+        audienceLbl: 'Target Audience',
+        goalLbl: 'Launch Goal',
+        gSales: 'Drive Fast Sales',
+        gLeads: 'Capture Qualified Leads',
+        gBrand: 'Build Brand Authority',
+        daysLbl: 'Target Launch Window (Days)',
+        genPlanBtn: 'Generate Launch Plan',
+        copyBtn: 'Copy Text',
+        priceCalcTitle: 'Pricing, Margin & Break-Even Calculator',
+        costLbl: 'Unit / Service Cost ($)',
+        sellLbl: 'Target Selling Price ($)',
+        adsLbl: 'Launch / Ad Budget ($)',
+        calcBtn: 'Calculate Metrics',
+        profitUnitLbl: 'Profit / Unit',
+        marginLbl: 'Profit Margin',
+        breakevenLbl: 'Units to Break Even',
+        paidTitle: 'Full Launch Package & Custom Build for Businesses',
+        paidDesc: 'Have questions or feedback about this launch kit planner? Contact us by email anytime.',
+        pItem1: 'Full launch roadmap + custom landing page + tailored ad & offer copy.',
+        pItem2: 'Practical planning tools and checklists for digital launches.',
+        pItem3: 'Clear, direct agreement on payment method before work starts.',
+        payBtn: 'Pay'
+      }
+    };
+
+    let lang = localStorage.getItem('smart_hub_lang') || 'ar';
+
+    function genPlan() {
+      const name = (document.getElementById('lkName').value || 'Project').trim();
+      const aud = (document.getElementById('lkAud').value || 'Target customers').trim();
+      const goal = document.getElementById('lkGoal').value;
+      const days = Math.max(1, parseInt(document.getElementById('lkDays').value, 10) || 7);
+
+      const goalText = goal === 'sales'
+        ? 'Drive direct sales with a clear offer and fast CTA'
+        : goal === 'leads'
+          ? 'Capture leads and inquiries easily'
+          : 'Build trust and a clear, memorable brand identity';
+
+      document.getElementById('planOut').textContent =
+`Launch Plan (${name}) in ${days} days:
+• Target Audience: ${aud}
+• Primary Goal: ${goalText}
+1) Prepare the core offer, key benefits, and clear pricing.
+2) Publish a fast, focused landing page with a clear contact method.
+3) Launch a content campaign focused on solving the customer problem.
+4) Follow up on inquiries and refine your messaging based on feedback.`;
+    }
+
+    function calcProfit() {
+      const cost = Math.max(0, parseFloat(document.getElementById('lkCost').value) || 0);
+      const sell = Math.max(0, parseFloat(document.getElementById('lkSell').value) || 0);
+      const ads = Math.max(0, parseFloat(document.getElementById('lkAds').value) || 0);
+      const unitProfit = sell - cost;
+      const margin = sell > 0 ? ((unitProfit / sell) * 100).toFixed(1) : '0.0';
+      const breakEven = unitProfit > 0 ? Math.ceil(ads / unitProfit) : 0;
+
+      document.getElementById('kpiUnit').textContent = '$' + unitProfit.toFixed(2);
+      document.getElementById('kpiMargin').textContent = margin + '%';
+      document.getElementById('kpiBe').textContent = unitProfit > 0 ? String(breakEven) : 'N/A';
+    }
+
+    function updatecontactLink() {
+      const proj = (document.getElementById('lkName').value || 'New Project').trim();
+      const subj = 'Project Launch Kit Inquiry: ' + proj;
+      const msg = 'Hello, I would like to discuss details for (' + proj + ') and launch kit options.';
+      document.getElementById('paycontactBtn').href =
+        'mailto:' + SUPPORT_EMAIL + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(msg);
+    }
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+      localStorage.setItem('smart_hub_lang', lang);
+      document.querySelectorAll('[data-t]').forEach(el => {
+        const k = el.getAttribute('data-t');
+        if (STRINGS[lang][k]) el.textContent = STRINGS[lang][k];
+      });
+    }
+
+    document.getElementById('langToggle').onclick = () => {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      applyLang();
+    };
+
+    document.getElementById('genPlanBtn').onclick = () => { genPlan(); updatecontactLink(); };
+    document.getElementById('lkName').addEventListener('input', updatecontactLink);
+    document.getElementById('copyPlanBtn').onclick = () => {
+      navigator.clipboard && navigator.clipboard.writeText(document.getElementById('planOut').textContent);
+    };
+    document.getElementById('calcProfitBtn').onclick = calcProfit;
+    ['lkCost', 'lkSell', 'lkAds'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calcProfit);
+    });
+
+    applyLang();
+    genPlan();
+    calcProfit();
+    updatecontactLink();
+  })();
+  </script>
+
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Business & Launch Kit System runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Business & Launch Kit System?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Business & Launch Kit System free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="legal_policy_generator.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Privacy Policy & Terms Generator</a>
+    <a href="media_pdf_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Image & PDF Studio</a>
+    <a href="media_suite.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Image, PDF & Screen Translate</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Business \u0026 Launch Kit System",
+    "description":  "Business \u0026 Launch Kit System runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/launch_kit_system.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

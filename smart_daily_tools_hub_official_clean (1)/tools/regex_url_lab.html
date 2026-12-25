@@ -1,0 +1,310 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Regex & URL Parser Lab</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-2: #182340;
+    --text: #eef2ff;
+    --muted: #9aa7c7;
+    --accent: #38bdf8;
+    --ok: #4ade80;
+    --err: #f87171;
+    --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top left, #132347, var(--bg) 56%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  .container { max-width: 1180px; margin: 0 auto; padding: 22px 16px 46px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 1.38rem; }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  select, input, textarea, button {
+    font-family: inherit; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); padding: 9px 12px; font-size: 0.92rem;
+  }
+  button { cursor: pointer; font-weight: 600; transition: transform 0.12s ease, opacity 0.15s ease; }
+  button:hover { opacity: 0.93; transform: translateY(-1px); }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 1.08rem; }
+  label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+  .field { margin-bottom: 11px; }
+  textarea { width: 100%; font-family: monospace; }
+  .out-box {
+    background: #080d1a; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    font-family: monospace; font-size: 0.86rem; min-height: 120px; white-space: pre-wrap; word-break: break-word;
+  }
+  .status-ok { color: var(--ok); font-weight: 700; font-size: 0.86rem; margin-bottom: 8px; }
+  .status-err { color: var(--err); font-weight: 700; font-size: 0.86rem; margin-bottom: 8px; }
+</style>
+  <meta name="description" content="Use Regex &amp; URL Parser Lab free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/regex_url_lab.html" />
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1 id="t-title">Regex & URL Parser Lab</h1>
+      <p class="subtitle" id="t-sub">Test Regex patterns and inspect URL query parameters locally.</p>
+    </div>
+    <div class="row">
+      <select id="langSelect" aria-label="Language">
+        <option value="ar">Arabic (RTL)</option>
+        <option value="en">English (LTR)</option>
+        <option value="es">Español (LTR)</option>
+        <option value="fr">Français (LTR)</option>
+      </select>
+      <button class="btn-primary" id="btnPresets" type="button">Email / URL Pattern</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="h-regex">Regex Tester</h2>
+      <div class="row field">
+        <div style="flex:1;min-width:170px;">
+          <label id="l-pat" for="rxPattern">Pattern</label>
+          <input type="text" id="rxPattern" style="width:100%;font-family:monospace;" value="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}" />
+        </div>
+        <div style="width:92px;">
+          <label id="l-flags" for="rxFlags">Flags</label>
+          <input type="text" id="rxFlags" style="width:100%;font-family:monospace;" value="gi" />
+        </div>
+      </div>
+      <div class="field">
+        <label id="l-sample" for="rxInput">Target Text</label>
+        <textarea id="rxInput" rows="4">Team: dev@example.com, Support: help@domain.org</textarea>
+      </div>
+      <div id="rxStatus" class="status-ok"></div>
+      <div id="rxOut" class="out-box"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="h-url">URL & Query Parameter Parser</h2>
+      <div class="field">
+        <label id="l-url" for="urlInput">Enter full URL</label>
+        <input type="text" id="urlInput" style="width:100%;font-family:monospace;" value="https://example.com/tools/app?utm_source=hub&lang=ar&v=29" />
+      </div>
+      <div id="urlStatus" class="status-ok"></div>
+      <div id="urlOut" class="out-box" style="min-height:218px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const I18N = {
+    ar: {
+      dir: "rtl",
+      title: "Regex & URL Parser Lab",
+      sub: "Test Regex patterns and inspect URL query parameters locally.",
+      preset: "URL Pattern",
+      regex: "Regex Tester",
+      pat: "Pattern",
+      flags: "Flags",
+      sample: "Target Text",
+      urlTitle: "URL & Query Parameter Parser",
+      urlLabel: "Enter full URL",
+      matches: "Matches",
+      noMatch: "No matches",
+      validUrl: "Valid URL",
+      invalidUrl: "Invalid URL format"
+    },
+    en: {
+      dir: "ltr",
+      title: "Regex Tester & URL Parser Lab",
+      sub: "Test regular expressions and parse URLs & query parameters locally in your browser.",
+      preset: "URL Regex Preset",
+      regex: "Regular Expression Tester",
+      pat: "Pattern",
+      flags: "Flags",
+      sample: "Test Text",
+      urlTitle: "URL & Query String Parser",
+      urlLabel: "Full URL",
+      matches: "Matches",
+      noMatch: "No matches found",
+      validUrl: "Valid URL",
+      invalidUrl: "Invalid URL format"
+    },
+    es: {
+      dir: "ltr",
+      title: "Laboratorio Regex y Analizador de URL",
+      sub: "Prueba expresiones regulares y desglosa URLs y parámetros en tu navegador.",
+      preset: "Patrón URL",
+      regex: "Probador Regex",
+      pat: "Patrón",
+      flags: "Banderas",
+      sample: "Texto de Prueba",
+      urlTitle: "Analizador de URL",
+      urlLabel: "URL Completa",
+      matches: "Coincidencias",
+      noMatch: "Sin coincidencias",
+      validUrl: "URL válida",
+      invalidUrl: "URL no válida"
+    },
+    fr: {
+      dir: "ltr",
+      title: "Laboratoire Regex et Analyseur d'URL",
+      sub: "Testez vos expressions régulières et analysez les URL et paramètres localement.",
+      preset: "Modèle URL",
+      regex: "Testeur Regex",
+      pat: "Motif",
+      flags: "Options",
+      sample: "Texte Cible",
+      urlTitle: "Analyseur d'URL",
+      urlLabel: "URL Complète",
+      matches: "Correspondances",
+      noMatch: "Aucune correspondance",
+      validUrl: "URL valide",
+      invalidUrl: "URL invalide"
+    }
+  };
+
+  let lang = "en";
+  if (!I18N[lang]) lang = "ar";
+
+  function applyLang() {
+    const d = I18N[lang] || I18N.ar;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = d.dir;
+    document.getElementById("langSelect").value = lang;
+    document.getElementById("t-title").textContent = d.title;
+    document.getElementById("t-sub").textContent = d.sub;
+    document.getElementById("btnPresets").textContent = d.preset;
+    document.getElementById("h-regex").textContent = d.regex;
+    document.getElementById("l-pat").textContent = d.pat;
+    document.getElementById("l-flags").textContent = d.flags;
+    document.getElementById("l-sample").textContent = d.sample;
+    document.getElementById("h-url").textContent = d.urlTitle;
+    document.getElementById("l-url").textContent = d.urlLabel;
+  }
+
+  function runRegex() {
+    const d = I18N[lang] || I18N.ar;
+    const pat = document.getElementById("rxPattern").value;
+    let flags = document.getElementById("rxFlags").value.replace(/[^gimsuyd]/g, "");
+    const text = document.getElementById("rxInput").value;
+    const st = document.getElementById("rxStatus");
+    const out = document.getElementById("rxOut");
+    try {
+      if (!flags.includes("g")) flags += "g";
+      const re = new RegExp(pat, flags);
+      const matches = [];
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        matches.push(`#${matches.length + 1} [${m.index}]: ${m[0]}`);
+        if (m[0].length === 0) re.lastIndex++;
+      }
+      st.className = "status-ok";
+      st.textContent = matches.length ? `${d.matches}: ${matches.length}` : d.noMatch;
+      out.textContent = matches.join("\n") || "-";
+    } catch (err) {
+      st.className = "status-err";
+      st.textContent = err.message;
+      out.textContent = "";
+    }
+  }
+
+  function runUrl() {
+    const d = I18N[lang] || I18N.ar;
+    const raw = document.getElementById("urlInput").value.trim();
+    const st = document.getElementById("urlStatus");
+    const out = document.getElementById("urlOut");
+    try {
+      const u = new URL(raw);
+      st.className = "status-ok";
+      st.textContent = d.validUrl;
+      const params = [];
+      u.searchParams.forEach((v, k) => params.push(`  ${k} = ${v}`));
+      out.textContent =
+        `protocol : ${u.protocol}\n` +
+        `host     : ${u.host}\n` +
+        `pathname : ${u.pathname}\n` +
+        `hash     : ${u.hash || "-"}\n` +
+        `params   :\n${params.join("\n") || "  (none)"}`;
+    } catch (_) {
+      st.className = "status-err";
+      st.textContent = d.invalidUrl;
+      out.textContent = "-";
+    }
+  }
+
+  document.getElementById("langSelect").addEventListener("change", e => { lang = e.target.value; applyLang(); runRegex(); runUrl(); });
+  ["rxPattern", "rxFlags", "rxInput"].forEach(id => document.getElementById(id).addEventListener("input", runRegex));
+  document.getElementById("urlInput").addEventListener("input", runUrl);
+  document.getElementById("btnPresets").addEventListener("click", () => {
+    document.getElementById("rxPattern").value = "https?:\\/\\/[^\\s]+";
+    document.getElementById("rxInput").value = "Docs: https://example.com/docs and Repo: https://dev.example.org/app";
+    runRegex();
+  });
+
+  applyLang();
+  runRegex();
+  runUrl();
+})();
+</script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Regex & URL Parser Lab runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Regex & URL Parser Lab?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Regex & URL Parser Lab free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="resume_templates_system.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Resume & Templates System</a>
+    <a href="social_card_designer.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Social Card & Thumbnail Studio</a>
+    <a href="text_diff_comparator.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Text & Code Diff Studio</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Regex \u0026 URL Parser Lab",
+    "description":  "Regex \u0026 URL Parser Lab runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/regex_url_lab.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

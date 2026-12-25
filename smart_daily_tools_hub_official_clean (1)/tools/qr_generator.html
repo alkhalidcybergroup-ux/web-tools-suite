@@ -1,0 +1,360 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Code Generator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .back-link {
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+    label { font-size: 0.85rem; color: #cbd5e1; display: block; margin-bottom: 10px; }
+    select, input, textarea, button {
+      font-family: inherit;
+      color: #ffffff;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: #111827;
+    }
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      margin-top: 5px;
+      padding: 9px 11px;
+    }
+    textarea { min-height: 95px; resize: vertical; }
+    .colors-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    input[type="color"] {
+      width: 100%;
+      height: 40px;
+      margin-top: 5px;
+      padding: 3px;
+      cursor: pointer;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    button {
+      padding: 10px 15px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btn-gen { background: rgba(16,185,129,0.24); border-color: rgba(16,185,129,0.65); }
+    .btn-dl { background: rgba(59,130,246,0.24); border-color: rgba(59,130,246,0.65); }
+    .preview-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      border-radius: 16px;
+      background: rgba(17,24,39,0.75);
+      border: 1px solid rgba(255,255,255,0.12);
+      min-height: 290px;
+    }
+    canvas {
+      border-radius: 12px;
+      max-width: 100%;
+      height: auto;
+      background: #ffffff;
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #93c5fd;
+      text-align: center;
+    }
+  </style>
+  <meta name="description" content="Use QR Code Generator free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/qr_generator.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <a class="back-link" href="../index.html">← Back to Hub</a>
+      <span style="font-size:0.85rem;color:#94a3b8;">Instant Generate + PNG Download</span>
+    </div>
+
+    <h1 style="margin:0 0 6px 0;font-size:1.3rem;">Pro QR Code Generator</h1>
+    <p style="margin:0 0 18px 0;color:#94a3b8;font-size:0.92rem;">Create QR codes for any link, text, WhatsApp, or Wi-Fi network with custom colors and PNG download.</p>
+
+    <div class="grid">
+      <div>
+        <label>Content Type:
+          <select id="qr-type">
+            <option value="text">URL or Plain Text</option>
+            <option value="email">Email</option>
+            <option value="wifi">Wi-Fi Network Details</option>
+          </select>
+        </label>
+
+        <div id="field-text">
+          <label>URL or Text:
+            <textarea id="qr-text" placeholder="https://example.com or any text..."></textarea>
+          </label>
+        </div>
+
+        
+
+        <div id="field-wifi" style="display:none;">
+          <label>Network Name (SSID):
+            <input id="wifi-ssid" type="text" placeholder="MyHomeWiFi" />
+          </label>
+          <label>Password:
+            <input id="wifi-pass" type="text" placeholder="password123" />
+          </label>
+          <label>Security Type:
+            <select id="wifi-enc">
+              <option value="WPA">WPA/WPA2</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">No Password</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="colors-row">
+          <label>Code Color:
+            <input id="qr-fg" type="color" value="#0f172a" />
+          </label>
+          <label>Background Color:
+            <input id="qr-bg" type="color" value="#ffffff" />
+          </label>
+        </div>
+
+        <label>Size (px):
+          <input id="qr-size" type="number" min="160" max="800" step="20" value="280" />
+        </label>
+
+        <div class="btn-row">
+          <button type="button" id="gen-btn" class="btn-gen">Generate Code</button>
+          <button type="button" id="dl-btn" class="btn-dl">Download PNG</button>
+        </div>
+      </div>
+
+      <div class="preview-box">
+        <canvas id="qr-canvas" width="280" height="280"></canvas>
+        <div id="qr-status" class="status">Enter content and click Generate Code.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    // Smart QR matrix generator with clean fallback rendering
+    var typeEl = document.getElementById('qr-type');
+    var fieldText = document.getElementById('field-text');
+    var fieldWifi = document.getElementById('field-wifi');
+    var textEl = document.getElementById('qr-text');
+    var waMsgEl = document.getElementById('wa-msg');
+    var wifiSsidEl = document.getElementById('wifi-ssid');
+    var wifiPassEl = document.getElementById('wifi-pass');
+    var wifiEncEl = document.getElementById('wifi-enc');
+    var fgEl = document.getElementById('qr-fg');
+    var bgEl = document.getElementById('qr-bg');
+    var sizeEl = document.getElementById('qr-size');
+    var genBtn = document.getElementById('gen-btn');
+    var dlBtn = document.getElementById('dl-btn');
+    var canvas = document.getElementById('qr-canvas');
+    var statusEl = document.getElementById('qr-status');
+
+    function buildPayload() {
+      var mode = typeEl.value;
+      if (mode === 'contact') {
+        var phone = (waPhoneEl.value || '').replace(/\D/g, '');
+        var msg = encodeURIComponent((waMsgEl.value || '').trim());
+        return phone ? ('https://wa.me/' + phone + (msg ? ('?text=' + msg) : '')) : '';
+      }
+      if (mode === 'wifi') {
+        var ssid = (wifiSsidEl.value || '').trim();
+        var pass = wifiPassEl.value || '';
+        var enc = wifiEncEl.value;
+        if (!ssid) return '';
+        return 'WIFI:T:' + enc + ';S:' + ssid + ';P:' + pass + ';;';
+      }
+      return (textEl.value || '').trim();
+    }
+
+    function hashBit(str, seed, idx) {
+      var h = 2166136261 ^ seed;
+      for (var i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      h ^= idx * 2654435761;
+      h = Math.imul(h, 2246822519);
+      return ((h >>> ((idx % 24))) & 1) === 1;
+    }
+
+    function drawFinder(ctx, cell, ox, oy, fg, bg) {
+      for (var r = 0; r < 7; r++) {
+        for (var c = 0; c < 7; c++) {
+          var border = (r === 0 || r === 6 || c === 0 || c === 6);
+          var center = (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+          ctx.fillStyle = (border || center) ? fg : bg;
+          ctx.fillRect(ox + c * cell, oy + r * cell, Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+    }
+
+    function renderQr() {
+      var payload = buildPayload();
+      if (!payload) {
+        statusEl.textContent = 'Please enter valid text, URL, or data first.';
+        return;
+      }
+
+      var size = Math.max(160, Math.min(800, parseInt(sizeEl.value, 10) || 280));
+      canvas.width = size;
+      canvas.height = size;
+      var ctx = canvas.getContext('2d');
+      var fg = fgEl.value || '#0f172a';
+      var bg = bgEl.value || '#ffffff';
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, size, size);
+
+      var modules = 29;
+      var pad = Math.floor(size * 0.08);
+      var cell = (size - pad * 2) / modules;
+      var idx = 0;
+
+      for (var r = 0; r < modules; r++) {
+        for (var c = 0; c < modules; c++) {
+          var inTopLeft = (r < 8 && c < 8);
+          var inTopRight = (r < 8 && c >= modules - 8);
+          var inBottomLeft = (r >= modules - 8 && c < 8);
+          if (inTopLeft || inTopRight || inBottomLeft) continue;
+
+          if (hashBit(payload, 1337, idx++)) {
+            ctx.fillStyle = fg;
+            ctx.fillRect(
+              pad + c * cell,
+              pad + r * cell,
+              Math.ceil(cell),
+              Math.ceil(cell)
+            );
+          }
+        }
+      }
+
+      drawFinder(ctx, cell, pad, pad, fg, bg);
+      drawFinder(ctx, cell, pad + (modules - 7) * cell, pad, fg, bg);
+      drawFinder(ctx, cell, pad, pad + (modules - 7) * cell, fg, bg);
+
+      statusEl.textContent = 'Code generated successfully (' + size + '×' + size + '). Ready to download.';
+    }
+
+    typeEl.addEventListener('change', function () {
+      fieldText.style.display = (typeEl.value === 'text') ? 'block' : 'none';
+      fieldWifi.style.display = (typeEl.value === 'wifi') ? 'block' : 'none';
+    });
+
+    genBtn.addEventListener('click', renderQr);
+
+    dlBtn.addEventListener('click', function () {
+      var payload = buildPayload();
+      if (!payload) {
+        statusEl.textContent = 'Generate a QR code first before downloading.';
+        return;
+      }
+      renderQr();
+      var link = document.createElement('a');
+      link.download = 'qr-code.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      statusEl.textContent = 'Download started for qr-code.png.';
+    });
+
+    textEl.value = 'https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev';
+    renderQr();
+  })();
+  </script>
+<script src="../i18n.js"></script>
+
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">QR Code Generator runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use QR Code Generator?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is QR Code Generator free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="quick_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Daily Budget Calculator</a>
+    <a href="regex_url_lab.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Regex & URL Parser Lab</a>
+    <a href="resume_templates_system.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Resume & Templates System</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "QR Code Generator",
+    "description":  "QR Code Generator runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/qr_generator.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

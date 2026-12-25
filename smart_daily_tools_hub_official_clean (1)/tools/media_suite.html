@@ -1,0 +1,557 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image, PDF & Screen Translate</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.24), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(6, 182, 212, 0.2), transparent 45%),
+                  #070b14;
+      color: #f8fafc;
+      padding: 24px 16px 56px;
+    }
+    .panel {
+      max-width: 780px;
+      margin: 0 auto;
+      background: rgba(17, 25, 46, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58);
+    }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .back { color: #67e8f9; text-decoration: none; font-size: 13px; font-weight: 700; }
+h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; }
+    .sub { margin: 0 0 18px; color: #94a3b8; font-size: 13px; line-height: 1.65; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab {
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(7, 11, 20, 0.7);
+      color: #cbd5e1;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .box {
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    label { display: block; margin-top: 10px; font-size: 13px; color: #cbd5e1; font-weight: 600; }
+    input[type="number"], input[type="text"], select, textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    input[type="file"] {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 11px;
+      border: 1px dashed rgba(103, 232, 249, 0.45);
+      background: rgba(15, 23, 42, 0.6);
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .btn-main {
+      margin-top: 14px;
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-dl {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      background: rgba(34, 211, 238, 0.16);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: #67e8f9;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .meta { margin-top: 10px; font-size: 13px; color: #a5b4fc; line-height: 1.65; }
+    .preview-img { max-width: 100%; max-height: 240px; border-radius: 12px; margin-top: 12px; display: none; border: 1px solid rgba(148,163,184,0.2); }
+  </style>
+  <meta name="description" content="Use Image, PDF &amp; Screen Translate free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/media_suite.html" />
+</head>
+<body>
+  <div class="panel">
+    <div class="top">
+      <a class="back" id="backLink" href="../index.html"></a>
+      
+    </div>
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+
+    <div class="tabs">
+      <button class="tab active" id="tabImg" type="button" onclick="switchTab('img')"></button>
+      <button class="tab" id="tabPdf" type="button" onclick="switchTab('pdf')"></button>
+      <button class="tab" id="tabTr" type="button" onclick="switchTab('tr')"></button>
+    </div>
+
+    <!-- 1. Image Tools -->
+    <section class="section active" id="sec-img">
+      <div class="box">
+        <label id="imgPickLbl"></label>
+        <input id="imgFile" type="file" accept="image/*" onchange="loadImagePreview()" />
+        <div class="grid2">
+          <div>
+            <label id="imgWLbl"></label>
+            <input id="imgW" type="number" min="16" placeholder="Auto" />
+          </div>
+          <div>
+            <label id="imgHLbl"></label>
+            <input id="imgH" type="number" min="16" placeholder="Auto" />
+          </div>
+          <div>
+            <label id="imgQLbl"></label>
+            <input id="imgQ" type="number" min="10" max="100" value="80" />
+          </div>
+          <div>
+            <label id="imgFmtLbl"></label>
+            <select id="imgFmt">
+              <option value="image/jpeg">JPEG (.jpg)</option>
+              <option value="image/webp">WEBP (.webp)</option>
+              <option value="image/png">PNG (.png)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-main" id="imgProcessBtn" type="button" onclick="processImage()"></button>
+        <div class="meta" id="imgMeta"></div>
+        <a class="btn-dl" id="imgDl" style="display:none;" download="processed_image"></a>
+        <img class="preview-img" id="imgPreview" alt="Preview" />
+      </div>
+    </section>
+
+    <!-- 2. Simple PDF Builder -->
+    <section class="section" id="sec-pdf">
+      <div class="box">
+        <label id="pdfImgsLbl"></label>
+        <input id="pdfFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+        <label id="pdfNoteLbl"></label>
+        <input id="pdfNote" type="text" />
+        <button class="btn-main" id="pdfBuildBtn" type="button" onclick="buildSimplePDF()"></button>
+        <div class="meta" id="pdfMeta"></div>
+        <a class="btn-dl" id="pdfDl" style="display:none;" download="document.pdf"></a>
+      </div>
+    </section>
+
+    <!-- 3. Screen / Text Translator -->
+    <section class="section" id="sec-tr">
+      <div class="box">
+        <label id="trShotLbl"></label>
+        <input id="trShot" type="file" accept="image/*" onchange="previewShot()" />
+        <img class="preview-img" id="shotPreview" alt="Screen" />
+        <label id="trTextLbl"></label>
+        <textarea id="trInput"></textarea>
+        <label id="trTargetLbl"></label>
+        <select id="trLang">
+          <option value="ar">Arabic (AR)</option>
+          <option value="en">English (EN)</option>
+          <option value="fr">Français (FR)</option>
+          <option value="es">Español (ES)</option>
+          <option value="de">Deutsch (DE)</option>
+          <option value="tr">Türkçe (TR)</option>
+          <option value="ru">Русский (RU)</option>
+          <option value="zh">中文 (ZH)</option>
+        </select>
+        <button class="btn-main" id="trBtn" type="button" onclick="translateText()"></button>
+        <div class="meta" id="trOut"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TXT = {
+      ar: {
+        back: "← Back to Hub",
+        title: "Image, PDF & Screen Translate",
+        sub: "Compress, resize, and convert images, build PDFs, and translate text.",
+        tabImg: "Image Tools",
+        tabPdf: "Create PDF",
+        tabTr: "Screen & Text Translator",
+        imgPick: "Select Image",
+        imgW: "Width (px)",
+        imgH: "Height (px)",
+        imgQ: "Quality (10 - 100)",
+        imgFmt: "Output Format",
+        imgBtn: "Process & Compress Image",
+        imgDl: "Download Processed Image",
+        imgNeed: "Please select an image first.",
+        pdfImgs: "Select one or more images to include in PDF",
+        pdfNote: "Page Header / Note (optional)",
+        pdfNotePh: "e.g. Quick report or notes page",
+        pdfBtn: "Generate PDF",
+        pdfDl: "Download PDF",
+        pdfNeed: "Select at least one image (JPG/PNG/WEBP).",
+        trShot: "Screenshot or Image (optional)",
+        trText: "Text to Translate (paste screen text here)",
+        trTextPh: "Type or paste text here...",
+        trTarget: "Target Language",
+        trBtn: "Translate Now",
+        trNeed: "Enter text first to translate.",
+        trTranslating: "Translating...",
+        trErr: "Translation service unavailable — check your internet connection."
+      },
+      en: {
+        back: "← Back to Hub",
+        title: "Image, PDF & Screen Translate",
+        sub: "Compress, resize, convert images, build simple PDFs from images, and translate screen/text to any language.",
+        tabImg: "Image Tools",
+        tabPdf: "Simple PDF",
+        tabTr: "Screen Translate",
+        imgPick: "Select image",
+        imgW: "Width (px)",
+        imgH: "Height (px)",
+        imgQ: "Quality (10 - 100)",
+        imgFmt: "Output Format",
+        imgBtn: "Process & Compress",
+        imgDl: "Download Processed Image",
+        imgNeed: "Please choose an image first.",
+        pdfImgs: "Select one or more images to pack into a PDF",
+        pdfNote: "Header note (optional)",
+        pdfNotePh: "e.g. Quick notes or page title",
+        pdfBtn: "Generate PDF",
+        pdfDl: "Download PDF",
+        pdfNeed: "Please select at least one image (JPG/PNG/WEBP).",
+        trShot: "Screenshot or image (optional preview)",
+        trText: "Text to translate (paste text from your screen here)",
+        trTextPh: "Type or paste text here...",
+        trTarget: "Target Language",
+        trBtn: "Translate Now",
+        trNeed: "Please enter text to translate.",
+        trTranslating: "Translating...",
+        trErr: "Translation service unreachable — check internet connection."
+      }
+    };
+
+    function getLang() {
+      const s = localStorage.getItem("hub_lang");
+      if (s === "ar" || s === "en") return s;
+      return (navigator.language || "en").toLowerCase().startsWith("ar") ? "ar" : "en";
+    }
+    let lang = getLang();
+    let loadedImg = null;
+
+    function applyLang() {
+      localStorage.setItem("hub_lang", lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      const t = TXT[lang];
+      document.title = t.title;
+      document.getElementById("backLink").textContent = t.back;
+      document.getElementById("title").textContent = t.title;
+      document.getElementById("sub").textContent = t.sub;
+      document.getElementById("tabImg").textContent = t.tabImg;
+      document.getElementById("tabPdf").textContent = t.tabPdf;
+      document.getElementById("tabTr").textContent = t.tabTr;
+      document.getElementById("imgPickLbl").textContent = t.imgPick;
+      document.getElementById("imgWLbl").textContent = t.imgW;
+      document.getElementById("imgHLbl").textContent = t.imgH;
+      document.getElementById("imgQLbl").textContent = t.imgQ;
+      document.getElementById("imgFmtLbl").textContent = t.imgFmt;
+      document.getElementById("imgProcessBtn").textContent = t.imgBtn;
+      document.getElementById("imgDl").textContent = t.imgDl;
+      document.getElementById("pdfImgsLbl").textContent = t.pdfImgs;
+      document.getElementById("pdfNoteLbl").textContent = t.pdfNote;
+      document.getElementById("pdfNote").placeholder = t.pdfNotePh;
+      document.getElementById("pdfBuildBtn").textContent = t.pdfBtn;
+      document.getElementById("pdfDl").textContent = t.pdfDl;
+      document.getElementById("trShotLbl").textContent = t.trShot;
+      document.getElementById("trTextLbl").textContent = t.trText;
+      document.getElementById("trInput").placeholder = t.trTextPh;
+      document.getElementById("trTargetLbl").textContent = t.trTarget;
+      document.getElementById("trBtn").textContent = t.trBtn;
+    }
+    function switchTab(name) {
+      const map = { img: "tabImg", pdf: "tabPdf", tr: "tabTr" };
+      const secMap = { img: "sec-img", pdf: "sec-pdf", tr: "sec-tr" };
+      Object.keys(map).forEach(k => {
+        document.getElementById(map[k]).classList.toggle("active", k === name);
+        document.getElementById(secMap[k]).classList.toggle("active", k === name);
+      });
+    }
+
+    function loadImagePreview() {
+      const file = document.getElementById("imgFile").files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const im = new Image();
+        im.onload = () => {
+          loadedImg = { img: im, origSize: file.size, origName: file.name };
+          document.getElementById("imgW").value = im.width;
+          document.getElementById("imgH").value = im.height;
+          const prev = document.getElementById("imgPreview");
+          prev.src = e.target.result;
+          prev.style.display = "block";
+        };
+        im.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function processImage() {
+      const t = TXT[lang];
+      if (!loadedImg) {
+        document.getElementById("imgMeta").textContent = t.imgNeed;
+        return;
+      }
+      const wIn = parseInt(document.getElementById("imgW").value, 10);
+      const hIn = parseInt(document.getElementById("imgH").value, 10);
+      const ratio = loadedImg.img.width / loadedImg.img.height;
+      let tw = wIn > 0 ? wIn : loadedImg.img.width;
+      let th = hIn > 0 ? hIn : loadedImg.img.height;
+      if (wIn > 0 && !hIn) th = Math.round(tw / ratio);
+      if (hIn > 0 && !wIn) tw = Math.round(th * ratio);
+
+      const q = Math.max(0.1, Math.min(1, (parseInt(document.getElementById("imgQ").value, 10) || 80) / 100));
+      const mime = document.getElementById("imgFmt").value;
+      const ext = mime === "image/png" ? "png" : (mime === "image/webp" ? "webp" : "jpg");
+
+      const canvas = document.createElement("canvas");
+      canvas.width = tw;
+      canvas.height = th;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(loadedImg.img, 0, 0, tw, th);
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const dl = document.getElementById("imgDl");
+        dl.href = url;
+        dl.download = `resized_${tw}x${th}.${ext}`;
+        dl.style.display = "inline-block";
+        const kbBefore = (loadedImg.origSize / 1024).toFixed(1);
+        const kbAfter = (blob.size / 1024).toFixed(1);
+        document.getElementById("imgMeta").innerHTML = `${tw} × ${th} px • ${kbBefore} KB → <strong>${kbAfter} KB</strong>`;
+      }, mime, q);
+    }
+
+    async function buildSimplePDF() {
+      const t = TXT[lang];
+      const files = Array.from(document.getElementById("pdfFiles").files || []);
+      if (files.length === 0) {
+        document.getElementById("pdfMeta").textContent = t.pdfNeed;
+        return;
+      }
+      // Minimal valid multi-page JPEG PDF builder in pure JS
+      const pages = [];
+      for (const f of files) {
+        const dataUrl = await new Promise((res) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(f);
+        });
+        const im = await new Promise((res) => {
+          const i = new Image();
+          i.onload = () => res(i);
+          i.src = dataUrl;
+        });
+        const c = document.createElement("canvas");
+        c.width = im.width;
+        c.height = im.height;
+        c.getContext("2d").drawImage(im, 0, 0);
+        const jpgUrl = c.toDataURL("image/jpeg", 0.85);
+        const b64 = jpgUrl.split(",")[1];
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+        pages.push({ w: im.width, h: im.height, bytes });
+      }
+
+      // Build PDF binary objects
+      const enc = new TextEncoder();
+      const chunks = [];
+      let offset = 0;
+      const offsets = [0];
+      function pushStr(s) {
+        const b = enc.encode(s);
+        chunks.push(b);
+        offset += b.length;
+      }
+      function pushBytes(b) {
+        chunks.push(b);
+        offset += b.length;
+      }
+
+      const pageCount = pages.length;
+      const catalogId = 1;
+      const pagesId = 2;
+      const firstPageId = 3;
+
+      pushStr("%PDF-1.4\n");
+      offsets.push(offset);
+      pushStr(`${catalogId} 0 obj << /Type /Catalog /Pages ${pagesId} 0 R >> endobj\n`);
+
+      const kids = [];
+      for (let idx = 0; idx < pageCount; idx++) {
+        kids.push(`${firstPageId + idx * 3} 0 R`);
+      }
+      offsets.push(offset);
+      pushStr(`${pagesId} 0 obj << /Type /Pages /Kids [${kids.join(" ")}] /Count ${pageCount} >> endobj\n`);
+
+      for (let idx = 0; idx < pageCount; idx++) {
+        const pObj = firstPageId + idx * 3;
+        const imgObj = pObj + 1;
+        const cntObj = pObj + 2;
+        const pg = pages[idx];
+        const pw = 595, ph = 842;
+        const scale = Math.min((pw - 60) / pg.w, (ph - 80) / pg.h);
+        const dw = (pg.w * scale).toFixed(2);
+        const dh = (pg.h * scale).toFixed(2);
+        const dx = ((pw - parseFloat(dw)) / 2).toFixed(2);
+        const dy = ((ph - parseFloat(dh)) / 2).toFixed(2);
+        const streamCmd = `q ${dw} 0 0 ${dh} ${dx} ${dy} cm /Im${idx} Do Q\n`;
+
+        offsets.push(offset);
+        pushStr(`${pObj} 0 obj << /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im${idx} ${imgObj} 0 R >> >> /Contents ${cntObj} 0 R >> endobj\n`);
+
+        offsets.push(offset);
+        pushStr(`${imgObj} 0 obj << /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >> stream\n`);
+        pushBytes(pg.bytes);
+        pushStr(`\nendstream endobj\n`);
+
+        offsets.push(offset);
+        pushStr(`${cntObj} 0 obj << /Length ${streamCmd.length} >> stream\n${streamCmd}endstream endobj\n`);
+      }
+
+      const xrefStart = offset;
+      const totalObjs = offsets.length;
+      pushStr(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
+      for (let k = 1; k < totalObjs; k++) {
+        pushStr(`${String(offsets[k]).padStart(10, "0")} 00000 n \n`);
+      }
+      pushStr(`trailer << /Size ${totalObjs} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+      const pdfBlob = new Blob(chunks, { type: "application/pdf" });
+      const dl = document.getElementById("pdfDl");
+      dl.href = URL.createObjectURL(pdfBlob);
+      dl.style.display = "inline-block";
+      document.getElementById("pdfMeta").textContent = `Pages: ${pageCount} • ${(pdfBlob.size / 1024).toFixed(1)} KB`;
+    }
+
+    function previewShot() {
+      const f = document.getElementById("trShot").files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (e) => {
+        const el = document.getElementById("shotPreview");
+        el.src = e.target.result;
+        el.style.display = "block";
+      };
+      r.readAsDataURL(f);
+    }
+
+    async function translateText() {
+      const t = TXT[lang];
+      const text = document.getElementById("trInput").value.trim();
+      const target = document.getElementById("trLang").value;
+      const out = document.getElementById("trOut");
+      if (!text) {
+        out.textContent = t.trNeed;
+        return;
+      }
+      out.textContent = t.trTranslating;
+      try {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(target)}&dt=t&q=${encodeURIComponent(text)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const translated = (data && data[0]) ? data[0].map(seg => seg[0]).join("") : "";
+        out.innerHTML = `<strong>${translated || "—"}</strong>`;
+      } catch {
+        out.textContent = t.trErr;
+      }
+    }
+
+    applyLang();
+  </script>
+<script src="../i18n.js"></script>
+
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Image, PDF & Screen Translate runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Image, PDF & Screen Translate?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Image, PDF & Screen Translate free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="net_speed.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Net Speed</a>
+    <a href="password_gen.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Password Generator & Checker</a>
+    <a href="points_value_stats_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Points & Stats Calc</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Image, PDF \u0026 Screen Translate",
+    "description":  "Image, PDF \u0026 Screen Translate runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/media_suite.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+
+

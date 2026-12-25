@@ -1,0 +1,363 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>Website Cost Estimator</title>
+  <meta name="description" content="Fast local tool to estimate website build, launch, monthly, and annual costs against your budget with TXT, CSV, and JSON exports." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/website_cost_estimator.html" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(17, 25, 46, 0.88);
+      --border: rgba(148, 163, 184, 0.18);
+      --accent: #6366f1;
+      --accent2: #06b6d4;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(99,102,241,0.18), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(6,182,212,0.15), transparent 40%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 24px 18px 60px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(17, 25, 46, 0.92);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: #818cf8; }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: 0; color: #fff; }
+    .hero, .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3.6vw, 32px);
+      background: linear-gradient(90deg, #fff, #a5b4fc, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(6, 182, 212, 0.14);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input:focus, select:focus { outline: none; border-color: #67e8f9; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+    .kpi {
+      background: rgba(7, 11, 20, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 20px; font-weight: 800; color: #fff; }
+    .meter-wrap { margin-top: 14px; }
+    .meter-bar { width: 100%; height: 12px; border-radius: 999px; background: rgba(148,163,184,0.16); overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; background: var(--ok); transition: width 0.25s ease, background 0.25s ease; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid #38bdf8; color: #f8fafc;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; display: none; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="btn" href="../index.html">← Back to Main Hub</a>
+      <span class="badge">100% Local • Website Cost Estimator</span>
+    </div>
+
+    <section class="hero">
+      <h1>Website Cost Estimator</h1>
+      <p class="sub">Estimate domain, hosting, build, and maintenance costs against your budget locally.</p>
+    </section>
+
+    <section class="panel">
+      <div class="grid-3">
+        <div>
+          <label for="tier">Preset Estimate Package</label>
+          <select id="tier" onchange="applyTier()">
+            <option value="custom">Custom (Manual Edit)</option>
+            <option value="starter" selected>Starter / Landing Page or Blog ($180)</option>
+            <option value="growth">Growth / Business Website ($650)</option>
+            <option value="scale">Pro / Advanced Store or Platform ($1,800)</option>
+          </select>
+        </div>
+        <div>
+          <label for="projectName">Project or Website Name</label>
+          <input id="projectName" type="text" value="New Website Project" oninput="recalc()" />
+        </div>
+        <div>
+          <label for="budget">Available Launch Budget ($)</label>
+          <input id="budget" type="number" min="1" step="10" value="500" oninput="recalc()" />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label for="buildCost">Initial Design & Build Cost ($)</label>
+          <input id="buildCost" type="number" min="0" step="10" value="120" oninput="recalc()" />
+        </div>
+        <div>
+          <label for="domainCost">Annual Domain Cost ($)</label>
+          <input id="domainCost" type="number" min="0" step="1" value="12" oninput="recalc()" />
+        </div>
+        <div>
+          <label for="hostingMonthly">Monthly Hosting & Services ($)</label>
+          <input id="hostingMonthly" type="number" min="0" step="1" value="8" oninput="recalc()" />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label for="addonsCost">Add-ons, Templates, Email/Tools ($)</label>
+          <input id="addonsCost" type="number" min="0" step="5" value="25" oninput="recalc()" />
+        </div>
+        <div>
+          <label for="maintenanceMonthly">Monthly Maintenance & Updates ($)</label>
+          <input id="maintenanceMonthly" type="number" min="0" step="5" value="15" oninput="recalc()" />
+        </div>
+        <div>
+          <label for="contingencyPct">Contingency & Buffer (%)</label>
+          <input id="contingencyPct" type="number" min="0" max="100" step="5" value="10" oninput="recalc()" />
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Immediate Launch Cost</div>
+          <div class="kpi-val" id="launchTotal">$0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Monthly Operating Costs</div>
+          <div class="kpi-val" id="monthlyTotal">$0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Est. First-Year Total</div>
+          <div class="kpi-val" id="yearOneTotal">$0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Variance vs. Budget</div>
+          <div class="kpi-val" id="budgetDelta">$0.00</div>
+        </div>
+      </div>
+
+      <div class="meter-wrap">
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+          <span id="pctLabel">Launch Cost vs. Budget: 0%</span>
+          <span id="statusLabel">Within Budget</span>
+        </div>
+        <div class="meter-bar"><div id="meterBar" class="meter-fill"></div></div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn primary" type="button" onclick="copySummary()">Copy Report</button>
+        <button class="btn" type="button" onclick="exportTxt()">Export TXT</button>
+        <button class="btn" type="button" onclick="exportCsv()">Export CSV</button>
+        <button class="btn" type="button" onclick="exportJson()">Export JSON</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function notify(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._ct);
+      window._ct = setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function applyTier() {
+      const tier = document.getElementById("tier").value;
+      const setVals = (b, d, h, a, m, c) => {
+        document.getElementById("buildCost").value = b;
+        document.getElementById("domainCost").value = d;
+        document.getElementById("hostingMonthly").value = h;
+        document.getElementById("addonsCost").value = a;
+        document.getElementById("maintenanceMonthly").value = m;
+        document.getElementById("contingencyPct").value = c;
+      };
+      if (tier === "starter") setVals(120, 12, 8, 25, 15, 10);
+      else if (tier === "growth") setVals(450, 15, 20, 80, 40, 10);
+      else if (tier === "scale") setVals(1250, 20, 55, 220, 90, 15);
+      recalc();
+    }
+
+    function getMetrics() {
+      const project = (document.getElementById("projectName").value || "Website Project").trim();
+      const budget = Math.max(1, Number(document.getElementById("budget").value) || 500);
+      const build = Math.max(0, Number(document.getElementById("buildCost").value) || 0);
+      const domain = Math.max(0, Number(document.getElementById("domainCost").value) || 0);
+      const hostM = Math.max(0, Number(document.getElementById("hostingMonthly").value) || 0);
+      const addons = Math.max(0, Number(document.getElementById("addonsCost").value) || 0);
+      const maintM = Math.max(0, Number(document.getElementById("maintenanceMonthly").value) || 0);
+      const contPct = Math.max(0, Number(document.getElementById("contingencyPct").value) || 0);
+
+      const baseLaunch = build + domain + addons + hostM;
+      const launchTotal = baseLaunch * (1 + contPct / 100);
+      const monthlyTotal = hostM + maintM;
+      const yearOneTotal = build + domain + addons + (monthlyTotal * 12) + (baseLaunch * (contPct / 100));
+      const diff = budget - launchTotal;
+      const pct = Math.min(100, (launchTotal / budget) * 100);
+      return { project, budget, launchTotal, monthlyTotal, yearOneTotal, diff, pct };
+    }
+
+    function recalc() {
+      const m = getMetrics();
+      document.getElementById("launchTotal").textContent = "$" + m.launchTotal.toFixed(2);
+      document.getElementById("monthlyTotal").textContent = "$" + m.monthlyTotal.toFixed(2);
+      document.getElementById("yearOneTotal").textContent = "$" + m.yearOneTotal.toFixed(2);
+
+      const deltaEl = document.getElementById("budgetDelta");
+      deltaEl.textContent = m.diff >= 0 ? `+$${m.diff.toFixed(2)}` : `-$${Math.abs(m.diff).toFixed(2)}`;
+      deltaEl.style.color = m.diff >= 0 ? "#86efac" : "#fca5a5";
+
+      const bar = document.getElementById("meterBar");
+      bar.style.width = m.pct.toFixed(1) + "%";
+      bar.style.background = m.diff < 0 ? "var(--danger)" : (m.pct >= 80 ? "var(--warn)" : "var(--ok)");
+
+      document.getElementById("pctLabel").textContent = `Launch Cost vs. Budget: ${m.pct.toFixed(1)}%`;
+      document.getElementById("statusLabel").textContent = m.diff >= 0
+        ? `Within Budget ($${m.diff.toFixed(2)} surplus)`
+        : `Over budget by $${Math.abs(m.diff).toFixed(2)}`;
+    }
+
+    function buildSummary() {
+      const m = getMetrics();
+      return [
+        `Website Cost Estimate Report: ${m.project}`,
+        "==========================================",
+        `Available Budget: $${m.budget.toFixed(2)}`,
+        `Immediate Launch Cost: $${m.launchTotal.toFixed(2)}`,
+        `Monthly Operating Costs: $${m.monthlyTotal.toFixed(2)}`,
+        `Est. First-Year Total: $${m.yearOneTotal.toFixed(2)}`,
+        `Budget Variance: ${m.diff >= 0 ? "+" : "-"}$${Math.abs(m.diff).toFixed(2)}`
+      ].join("\n");
+    }
+
+    function copySummary() {
+      navigator.clipboard.writeText(buildSummary());
+      notify("Cost report copied");
+    }
+
+    function dl(content, name, mime) {
+      const blob = new Blob(["\uFEFF" + content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+    }
+
+    function exportTxt() { dl(buildSummary(), "website_cost_estimate.txt", "text/plain;charset=utf-8"); }
+
+    function exportJson() { dl(JSON.stringify(getMetrics(), null, 2), "website_cost_estimate.json", "application/json;charset=utf-8"); }
+
+    function exportCsv() {
+      const m = getMetrics();
+      const q = v => `"${String(v).replace(/"/g, '""')}"`;
+      const csv = `Project,BudgetUSD,LaunchCostUSD,MonthlyCostUSD,YearOneCostUSD,DiffUSD\n${q(m.project)},${m.budget.toFixed(2)},${m.launchTotal.toFixed(2)},${m.monthlyTotal.toFixed(2)},${m.yearOneTotal.toFixed(2)},${m.diff.toFixed(2)}\n`;
+      dl(csv, "website_cost_estimate.csv", "text/csv;charset=utf-8");
+    }
+
+    recalc();
+  </script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Estimate website creation, hosting, domain, and maintenance costs quickly in your browser.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Website Cost Estimator?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Select website type, required features, and duration for an instant budget estimate.</p>
+  </details>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Do estimates include hosting and domain costs?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, it helps you calculate core project and operating costs before launching.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="web_launch_config_builder.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Web Launch Config Builder</a>
+    <a href="ai_token_cost_tracker.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">AI Token Cost Tracker</a>
+    <a href="landing_page_builder.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Landing Page Builder</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/website_cost_estimator.html",
+    "@type":  "WebApplication",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "name":  "Website Cost Estimator - Website Cost Estimator",
+    "description":  "Estimate website creation, hosting, domain, and maintenance costs quickly in your browser.",
+    "@context":  "https://schema.org",
+    "isAccessibleForFree":  true
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+
+
+

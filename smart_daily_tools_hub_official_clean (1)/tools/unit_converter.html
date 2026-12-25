@@ -1,0 +1,368 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal Unit Converter</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .back-link {
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: #111827;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: rgba(16,185,129,0.24);
+      border-color: rgba(16,185,129,0.65);
+      color: #ffffff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 680px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    label { font-size: 0.85rem; color: #cbd5e1; display: block; margin-bottom: 6px; }
+    select, input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: #111827;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+    }
+    .swap-btn, .copy-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(59,130,246,0.6);
+      background: rgba(59,130,246,0.22);
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      margin-bottom: 8px;
+    }
+    .result-banner {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(17,24,39,0.85);
+      border: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .result-text {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #34d399;
+    }
+  </style>
+  <meta name="description" content="Use Universal Unit Converter free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/unit_converter.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <a class="back-link" href="../index.html">← Back to Hub</a>
+      <span style="font-size:0.85rem;color:#94a3b8;">Instant & Accurate Conversion</span>
+    </div>
+
+    <h1 style="margin:0 0 6px 0;font-size:1.3rem;">Universal Unit Converter</h1>
+    <p style="margin:0 0 16px 0;color:#94a3b8;font-size:0.92rem;">Convert length, weight, area, temperature, and digital data units accurately.</p>
+
+    <div class="tabs" id="cat-tabs">
+      <button type="button" class="tab-btn active" data-cat="length">Length</button>
+      <button type="button" class="tab-btn" data-cat="weight">Weight</button>
+      <button type="button" class="tab-btn" data-cat="area">Area</button>
+      <button type="button" class="tab-btn" data-cat="data">Digital Data</button>
+      <button type="button" class="tab-btn" data-cat="temp">Temperature</button>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>From Unit:</label>
+        <select id="from-unit"></select>
+        <input id="from-val" type="number" step="any" value="1" />
+      </div>
+
+      <button type="button" id="swap-btn" class="swap-btn" title="Swap Units">⇄ Swap</button>
+
+      <div>
+        <label>To Unit:</label>
+        <select id="to-unit"></select>
+        <input id="to-val" type="text" readonly />
+      </div>
+    </div>
+
+    <div class="result-banner">
+      <div id="summary-text" class="result-text">--</div>
+      <button type="button" id="copy-res-btn" class="copy-btn" style="margin:0;">Copy Result</button>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var CATEGORIES = {
+      length: {
+        units: {
+          m: { label: 'Meter (m)', factor: 1 },
+          km: { label: 'Kilometer (km)', factor: 1000 },
+          cm: { label: 'Centimeter (cm)', factor: 0.01 },
+          mm: { label: 'Millimeter (mm)', factor: 0.001 },
+          mi: { label: 'Mile (mi)', factor: 1609.344 },
+          yd: { label: 'Yard (yd)', factor: 0.9144 },
+          ft: { label: 'Foot (ft)', factor: 0.3048 },
+          in: { label: 'Inch (in)', factor: 0.0254 }
+        },
+        defaults: ['km', 'm']
+      },
+      weight: {
+        units: {
+          kg: { label: 'Kilogram (kg)', factor: 1 },
+          g: { label: 'Gram (g)', factor: 0.001 },
+          mg: { label: 'Milligram (mg)', factor: 0.000001 },
+          t: { label: 'Metric Ton (t)', factor: 1000 },
+          lb: { label: 'Pound (lb)', factor: 0.45359237 },
+          oz: { label: 'Ounce (oz)', factor: 0.0283495231 }
+        },
+        defaults: ['kg', 'lb']
+      },
+      area: {
+        units: {
+          sqm: { label: 'Square Meter (m²)', factor: 1 },
+          sqkm: { label: 'Square Kilometer (km²)', factor: 1000000 },
+          ha: { label: 'Hectare (ha)', factor: 10000 },
+          acre: { label: 'Acre', factor: 4046.8564224 },
+          sqft: { label: 'Square Foot (ft²)', factor: 0.09290304 }
+        },
+        defaults: ['sqm', 'sqft']
+      },
+      data: {
+        units: {
+          B: { label: 'Byte', factor: 1 },
+          KB: { label: 'Kilobyte (KB)', factor: 1024 },
+          MB: { label: 'Megabyte (MB)', factor: 1048576 },
+          GB: { label: 'Gigabyte (GB)', factor: 1073741824 },
+          TB: { label: 'Terabyte (TB)', factor: 1099511627776 }
+        },
+        defaults: ['GB', 'MB']
+      },
+      temp: {
+        units: {
+          C: { label: 'Celsius (°C)' },
+          F: { label: 'Fahrenheit (°F)' },
+          K: { label: 'Kelvin (K)' }
+        },
+        defaults: ['C', 'F']
+      }
+    };
+
+    var currentCat = 'length';
+    var tabsEl = document.getElementById('cat-tabs');
+    var fromUnitEl = document.getElementById('from-unit');
+    var toUnitEl = document.getElementById('to-unit');
+    var fromValEl = document.getElementById('from-val');
+    var toValEl = document.getElementById('to-val');
+    var swapBtn = document.getElementById('swap-btn');
+    var summaryEl = document.getElementById('summary-text');
+    var copyBtn = document.getElementById('copy-res-btn');
+
+    function formatNum(num) {
+      if (!isFinite(num)) return '0';
+      if (Math.abs(num) >= 1000000 || (Math.abs(num) > 0 && Math.abs(num) < 0.0001)) {
+        return Number(num.toPrecision(8)).toString();
+      }
+      return parseFloat(num.toFixed(6)).toString();
+    }
+
+    function convertTemp(val, from, to) {
+      if (from === to) return val;
+      var c = val;
+      if (from === 'F') c = (val - 32) * (5 / 9);
+      else if (from === 'K') c = val - 273.15;
+
+      if (to === 'C') return c;
+      if (to === 'F') return (c * 9 / 5) + 32;
+      return c + 273.15;
+    }
+
+    function compute() {
+      var raw = parseFloat(fromValEl.value);
+      if (isNaN(raw)) {
+        toValEl.value = '';
+        summaryEl.textContent = 'Enter a valid number to convert.';
+        return;
+      }
+
+      var cat = CATEGORIES[currentCat];
+      var uFrom = fromUnitEl.value;
+      var uTo = toUnitEl.value;
+      var res;
+
+      if (currentCat === 'temp') {
+        res = convertTemp(raw, uFrom, uTo);
+      } else {
+        var baseVal = raw * cat.units[uFrom].factor;
+        res = baseVal / cat.units[uTo].factor;
+      }
+
+      var formatted = formatNum(res);
+      toValEl.value = formatted;
+      summaryEl.textContent = raw + ' ' + cat.units[uFrom].label + ' = ' + formatted + ' ' + cat.units[uTo].label;
+    }
+
+    function populateUnits(catKey) {
+      currentCat = catKey;
+      var cat = CATEGORIES[catKey];
+      fromUnitEl.innerHTML = '';
+      toUnitEl.innerHTML = '';
+      Object.keys(cat.units).forEach(function (k) {
+        var opt1 = document.createElement('option');
+        opt1.value = k;
+        opt1.textContent = cat.units[k].label;
+        fromUnitEl.appendChild(opt1);
+
+        var opt2 = document.createElement('option');
+        opt2.value = k;
+        opt2.textContent = cat.units[k].label;
+        toUnitEl.appendChild(opt2);
+      });
+      fromUnitEl.value = cat.defaults[0];
+      toUnitEl.value = cat.defaults[1];
+      compute();
+    }
+
+    tabsEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      tabsEl.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      populateUnits(btn.getAttribute('data-cat'));
+    });
+
+    fromUnitEl.addEventListener('change', compute);
+    toUnitEl.addEventListener('change', compute);
+    fromValEl.addEventListener('input', compute);
+
+    swapBtn.addEventListener('click', function () {
+      var tmp = fromUnitEl.value;
+      fromUnitEl.value = toUnitEl.value;
+      toUnitEl.value = tmp;
+      compute();
+    });
+
+    copyBtn.addEventListener('click', function () {
+      if (!toValEl.value) return;
+      navigator.clipboard.writeText(summaryEl.textContent).then(function () {
+        copyBtn.textContent = 'Copied ✓';
+        setTimeout(function () { copyBtn.textContent = 'Copy Result'; }, 1500);
+      });
+    });
+
+    populateUnits('length');
+  })();
+  </script>
+<script src="../i18n.js"></script>
+
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Universal Unit Converter runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Universal Unit Converter?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Universal Unit Converter free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="universal_kit_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Universal Kit Studio</a>
+    <a href="us_everyday_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">US Everyday Tip, Sales Tax & Paycheck Calculator</a>
+    <a href="video_subtitle_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Multi-Language Video Subtitle Studio</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Universal Unit Converter",
+    "description":  "Universal Unit Converter runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/unit_converter.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

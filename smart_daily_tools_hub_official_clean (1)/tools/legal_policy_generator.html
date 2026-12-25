@@ -1,0 +1,333 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Privacy Policy & Terms Generator</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-2: #182340;
+    --text: #eef2ff;
+    --muted: #9aa7c7;
+    --accent: #38bdf8;
+    --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top left, #172554, var(--bg) 56%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 22px 16px 46px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 1.38rem; }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  select, input, button {
+    font-family: inherit; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); padding: 9px 12px; font-size: 0.92rem;
+  }
+  button { cursor: pointer; font-weight: 600; transition: transform 0.12s ease, opacity 0.15s ease; }
+  button:hover { opacity: 0.93; transform: translateY(-1px); }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; }
+  .btn-success { background: #16a34a; border: none; color: #fff; }
+  .grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 16px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 1.08rem; }
+  label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+  .field { margin-bottom: 12px; }
+  .check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.9rem; color: var(--text); }
+  .policy-box {
+    background: #080d1a; border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    white-space: pre-wrap; font-size: 0.92rem; min-height: 350px; color: #e2e8f0;
+  }
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; border: 1px solid var(--accent); padding: 8px 16px;
+    border-radius: 999px; font-size: 0.88rem; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+</style>
+  <meta name="description" content="Use Privacy Policy &amp; Terms Generator free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/legal_policy_generator.html" />
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1 id="t-title">Privacy Policy & Terms Generator</h1>
+      <p class="subtitle" id="t-sub">Generate Privacy Policy and Terms of Service pages for websites and apps.</p>
+    </div>
+    <div class="row">
+      <select id="langSelect" aria-label="Language">
+        <option value="ar">Arabic (RTL)</option>
+        <option value="en">English (LTR)</option>
+        <option value="es">Español (LTR)</option>
+        <option value="fr">Français (LTR)</option>
+      </select>
+      <button class="btn-success" id="btnCopy" type="button">Copy Text</button>
+      <button class="btn-primary" id="btnDownload" type="button">Download HTML</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="h-form">Legal Page Settings</h2>
+      <div class="field">
+        <label id="l-kind" for="docKind">Document Type</label>
+        <select id="docKind" style="width:100%;">
+          <option value="privacy">Privacy Policy</option>
+          <option value="terms">Terms of Service</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="l-site" for="siteName">Website or App Name</label>
+        <input type="text" id="siteName" style="width:100%;" value="Global Web Hub" />
+      </div>
+      <div class="field">
+        <label id="l-url" for="siteUrl">URL / Domain</label>
+        <input type="text" id="siteUrl" style="width:100%;" value="https://example.com" />
+      </div>
+      <div class="field">
+        <label id="l-email" for="contactEmail">Contact Email</label>
+        <input type="text" id="contactEmail" style="width:100%;" value="contact@example.com" />
+      </div>
+      <label class="check-row"><input type="checkbox" id="optCookies" checked /> <span id="c-cookies">Use Cookies & Advertising</span></label>
+      <label class="check-row"><input type="checkbox" id="optAnalytics" checked /> <span id="c-analytics">Performance & Analytics</span></label>
+      <label class="check-row"><input type="checkbox" id="optAccounts" /> <span id="c-accounts">User Accounts & Authentication</span></label>
+    </div>
+
+    <div class="card">
+      <h2 id="h-out">Ready-to-Publish Text</h2>
+      <div class="policy-box" id="policyOut"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const I18N = {
+    ar: {
+      dir: "rtl",
+      title: "Privacy Policy & Terms Generator",
+      sub: "Generate Privacy Policy and Terms of Service pages for websites and apps.",
+      copy: "Copy Text",
+      download: "Download HTML",
+      form: "Legal Page Settings",
+      kind: "Document Type",
+      site: "Website or App Name",
+      url: "URL / Domain",
+      email: "Contact Email",
+      cookies: "Use Cookies & Advertising",
+      analytics: "Performance & Analytics",
+      accounts: "User Accounts & Authentication",
+      out: "Ready-to-Publish Text",
+      copied: "Text copied",
+      downloaded: "HTML file downloaded"
+    },
+    en: {
+      dir: "ltr",
+      title: "Privacy Policy & Terms of Service Generator",
+      sub: "Generate clean privacy policies or terms of service for websites and apps and export HTML.",
+      copy: "Copy Text",
+      download: "Download HTML",
+      form: "Legal Document Settings",
+      kind: "Document Type",
+      site: "Website or App Name",
+      url: "Website URL / Domain",
+      email: "Contact Email",
+      cookies: "Uses Cookies & Advertising Partners",
+      analytics: "Uses Aggregate Usage Analytics",
+      accounts: "Supports User Accounts & Profiles",
+      out: "Generated Document",
+      copied: "Copied to clipboard",
+      downloaded: "HTML file downloaded"
+    },
+    es: {
+      dir: "ltr",
+      title: "Generador de Política de Privacidad y Términos",
+      sub: "Crea políticas de privacidad o términos de uso para sitios y apps y descarga HTML.",
+      copy: "Copiar",
+      download: "Descargar HTML",
+      form: "Configuración Legal",
+      kind: "Tipo de Documento",
+      site: "Nombre del Sitio o App",
+      url: "URL o Dominio",
+      email: "Correo de Contacto",
+      cookies: "Usa Cookies y Publicidad",
+      analytics: "Usa Analítica de Uso",
+      accounts: "Soporta Cuentas de Usuario",
+      out: "Documento Generado",
+      copied: "Copiado",
+      downloaded: "HTML descargado"
+    },
+    fr: {
+      dir: "ltr",
+      title: "Générateur Politique de Confidentialité et CGU",
+      sub: "Générez une politique de confidentialité ou des conditions d'utilisation et exportez en HTML.",
+      copy: "Copier",
+      download: "Télécharger HTML",
+      form: "Paramètres Juridiques",
+      kind: "Type de Document",
+      site: "Nom du Site ou de l'App",
+      url: "URL ou Domaine",
+      email: "E-mail de Contact",
+      cookies: "Utilise des Cookies et Publicités",
+      analytics: "Utilise des Statistiques d'Usage",
+      accounts: "Prend en Charge les Comptes",
+      out: "Document Généré",
+      copied: "Copié",
+      downloaded: "HTML téléchargé"
+    }
+  };
+
+  let lang = "en";
+  if (!I18N[lang]) lang = "ar";
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._id);
+    t._id = setTimeout(() => t.classList.remove("show"), 1600);
+  }
+
+  function buildText() {
+    const d = I18N[lang] || I18N.ar;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = d.dir;
+    document.getElementById("langSelect").value = lang;
+    document.getElementById("t-title").textContent = d.title;
+    document.getElementById("t-sub").textContent = d.sub;
+    document.getElementById("btnCopy").textContent = d.copy;
+    document.getElementById("btnDownload").textContent = d.download;
+    document.getElementById("h-form").textContent = d.form;
+    document.getElementById("l-kind").textContent = d.kind;
+    document.getElementById("l-site").textContent = d.site;
+    document.getElementById("l-url").textContent = d.url;
+    document.getElementById("l-email").textContent = d.email;
+    document.getElementById("c-cookies").textContent = d.cookies;
+    document.getElementById("c-analytics").textContent = d.analytics;
+    document.getElementById("c-accounts").textContent = d.accounts;
+    document.getElementById("h-out").textContent = d.out;
+
+    const kind = document.getElementById("docKind").value;
+    const site = document.getElementById("siteName").value.trim() || "Service";
+    const url = document.getElementById("siteUrl").value.trim() || "https://example.com";
+    const email = document.getElementById("contactEmail").value.trim() || "contact@example.com";
+    const cookies = document.getElementById("optCookies").checked;
+    const analytics = document.getElementById("optAnalytics").checked;
+    const accounts = document.getElementById("optAccounts").checked;
+    const dt = new Date().toISOString().slice(0, 10);
+
+    let txt = "";
+    if (lang === "ar") {
+      if (kind === "privacy") {
+        txt = `Privacy Policy — ${site}\nLast Updated: ${dt}\nWebsite: ${url}\n\n${site} respects the privacy of its visitors and users. General technical metrics may be used to improve performance and stability.\n` +
+          (cookies ? `- Cookies & Advertising: Cookies may be used to display relevant content or ads based on your browser settings.\n` : "") +
+          (analytics ? `- Analytics: We use anonymized aggregate statistics to improve speed and user experience.\n` : "") +
+          (accounts ? `- Accounts: Users are responsible for maintaining the confidentiality of their login credentials.\n` : "") +
+          `\nPrivacy inquiries: ${email}`;
+      } else {
+        txt = `Terms of Service — ${site}\nLast Updated: ${dt}\nWebsite: ${url}\n\nBy using ${site}, you agree to comply with applicable usage laws and not misuse or disrupt the service.\n` +
+          (accounts ? `- User Accounts: Sharing account credentials or using the service for unauthorized activities is prohibited.\n` : "") +
+          `- Disclaimer: Tools and content are provided as-is without warranties of any kind.\n\nQuestions about terms: ${email}`;
+      }
+    } else {
+      if (kind === "privacy") {
+        txt = `PRIVACY POLICY — ${site}\nLast Updated: ${dt}\nWebsite: ${url}\n\n${site} respects user privacy and processes minimal technical data needed for reliable operation.\n` +
+          (cookies ? `- Cookies & Ads: Cookies or similar technologies may be used for preferences and ad delivery.\n` : "") +
+          (analytics ? `- Analytics: Aggregate, non-identifying usage metrics help improve performance.\n` : "") +
+          (accounts ? `- User Accounts: Users are responsible for safeguarding account credentials.\n` : "") +
+          `\nContact: ${email}`;
+      } else {
+        txt = `TERMS OF SERVICE — ${site}\nLast Updated: ${dt}\nWebsite: ${url}\n\nBy accessing ${site}, you agree to use the service lawfully and avoid abusive or disruptive activity.\n` +
+          (accounts ? `- Accounts: Account activity must comply with applicable rules and security practices.\n` : "") +
+          `- Disclaimer: Tools and content are provided "as is" without warranties of fitness for a particular purpose.\n\nContact: ${email}`;
+      }
+    }
+    document.getElementById("policyOut").textContent = txt;
+  }
+
+  document.getElementById("langSelect").addEventListener("change", e => { lang = e.target.value; buildText(); });
+  ["docKind", "siteName", "siteUrl", "contactEmail", "optCookies", "optAnalytics", "optAccounts"].forEach(id => {
+    document.getElementById(id).addEventListener("input", buildText);
+    document.getElementById(id).addEventListener("change", buildText);
+  });
+  document.getElementById("btnCopy").addEventListener("click", () => {
+    navigator.clipboard?.writeText(document.getElementById("policyOut").textContent).catch(() => {});
+    showToast((I18N[lang] || I18N.ar).copied);
+  });
+  document.getElementById("btnDownload").addEventListener("click", () => {
+    const bodyTxt = document.getElementById("policyOut").textContent.replace(/</g, "&lt;");
+    const doc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Legal Policy</title></head><body><pre style="white-space:pre-wrap;font-family:system-ui,sans-serif;line-height:1.6;">${bodyTxt}</pre></body></html>`;
+    const blob = new Blob([doc], { type: "text/html;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "legal_policy.html";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast((I18N[lang] || I18N.ar).downloaded);
+  });
+  buildText();
+})();
+</script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Privacy Policy & Terms Generator runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Privacy Policy & Terms Generator?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Privacy Policy & Terms Generator free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="media_pdf_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Image & PDF Studio</a>
+    <a href="media_suite.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Image, PDF & Screen Translate</a>
+    <a href="net_speed.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Net Speed</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Privacy Policy \u0026 Terms Generator",
+    "description":  "Privacy Policy \u0026 Terms Generator runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/legal_policy_generator.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+
+

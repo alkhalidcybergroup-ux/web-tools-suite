@@ -1,0 +1,352 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSON Formatter & API Request Tester</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --panel: #111b2e;
+      --panel-2: #0b1322;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --ok: #22c55e;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .back-link { color: var(--accent); text-decoration: none; font-weight: 700; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .sub { color: var(--muted); margin: 0 0 16px; }
+    .req-bar {
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 680px) {
+      .req-bar { grid-template-columns: 1fr; }
+    }
+    select, input, textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+    textarea.mono {
+      min-height: 170px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.88rem;
+      direction: ltr;
+      text-align: left;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #fff;
+    }
+    .btn.secondary {
+      background: #1e293b;
+      border: 1px solid var(--border);
+    }
+    .meta {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--ok);
+      min-height: 22px;
+    }
+    .meta.err { color: var(--err); }
+    pre {
+      margin: 8px 0 0;
+      background: #040811;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      direction: ltr;
+      text-align: left;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .wa-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+  </style>
+  <meta name="description" content="Use JSON Formatter &amp; API Request Tester free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/json_api_tester.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="../index.html" id="backLink">← Home</a>
+      <span style="color:#94a3b8;font-size:0.88rem;">Developer Utility • JSON & HTTP Inspector</span>
+    </div>
+
+    <div class="card">
+      <h1 id="titleEl">JSON Formatter & Live API Tester</h1>
+      <p class="sub" id="subEl">Format, validate, or minify JSON payloads, send live API requests, and copy ready fetch/cURL snippets.</p>
+
+      <div class="req-bar">
+        <select id="methodSel">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PUT">PUT</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+        <input id="urlInput" type="text" value="https://jsonplaceholder.typicode.com/todos/1" placeholder="https://api.example.com/v1/items" />
+        <button type="button" class="btn" id="btnSend">Send Request</button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label id="lblBody" style="display:block;color:#94a3b8;font-size:0.88rem;margin-bottom:4px;">JSON Payload / Request Body</label>
+          <textarea id="jsonInput" class="mono">{
+  "service": "developer_tools_hub",
+  "region": "US",
+  "active": true,
+  "tags": ["json", "api", "devtools"]
+}</textarea>
+        </div>
+        <div>
+          <label id="lblOut" style="display:block;color:#94a3b8;font-size:0.88rem;margin-bottom:4px;">Formatted Output / API Response</label>
+          <pre id="outPre">Click Format JSON or Send Request to inspect output.</pre>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn secondary" id="btnFormat">Format JSON</button>
+        <button type="button" class="btn secondary" id="btnMinify">Minify JSON</button>
+        <button type="button" class="btn secondary" id="btnCopyFetch">Copy fetch() Snippet</button>
+        <button type="button" class="btn secondary" id="btnCopyOut">Copy Output</button>
+      </div>
+
+      <div class="meta" id="metaEl"></div>
+    </div>
+
+    <div class="wa-box">
+      <div>
+        <strong id="waTitle">Need help or want to suggest an API tester feature?</strong>
+        
+      </div>
+      
+    </div>
+  </div>
+
+  <script src="../i18n.js"></script>
+  <script>
+    (function () {
+      const lang = (navigator.language || "en").toLowerCase();
+      if (lang.startsWith("ar")) {
+        document.documentElement.lang = "ar";
+        document.documentElement.dir = "rtl";
+        backLink.textContent = "← Home";
+        titleEl.textContent = "JSON Formatter & API Request Tester";
+        subEl.textContent = "Format, validate, or minify JSON data and send API requests directly with one-click fetch() code copy.";
+        btnSend.textContent = "Send Request";
+        lblBody.textContent = "JSON Payload / Request Body";
+        lblOut.textContent = "Formatted Output / API Response";
+        btnFormat.textContent = "Format JSON";
+        btnMinify.textContent = "Minify JSON";
+        btnCopyFetch.textContent = "Copy fetch() Code";
+        btnCopyOut.textContent = "Copy Result";
+        waTitle.textContent = "Need help or want to suggest a feature?";
+      }
+
+      function setMeta(msg, isErr) {
+        metaEl.textContent = msg;
+        metaEl.className = isErr ? "meta err" : "meta";
+      }
+
+      btnFormat.addEventListener("click", function () {
+        try {
+          const parsed = JSON.parse(jsonInput.value);
+          const formatted = JSON.stringify(parsed, null, 2);
+          jsonInput.value = formatted;
+          outPre.textContent = formatted;
+          setMeta("Valid JSON • Keys: " + Object.keys(parsed).length, false);
+        } catch (err) {
+          setMeta("Invalid JSON: " + err.message, true);
+        }
+      });
+
+      btnMinify.addEventListener("click", function () {
+        try {
+          const parsed = JSON.parse(jsonInput.value);
+          const min = JSON.stringify(parsed);
+          jsonInput.value = min;
+          outPre.textContent = min;
+          setMeta("Minified • Length: " + min.length + " chars", false);
+        } catch (err) {
+          setMeta("Invalid JSON: " + err.message, true);
+        }
+      });
+
+      btnSend.addEventListener("click", async function () {
+        const method = methodSel.value;
+        const url = urlInput.value.trim();
+        if (!url) {
+          setMeta("Enter a valid URL first.", true);
+          return;
+        }
+        const t0 = performance.now();
+        setMeta("Sending " + method + " request...", false);
+        try {
+          const opts = { method: method };
+          if (method !== "GET" && method !== "DELETE" && jsonInput.value.trim()) {
+            JSON.parse(jsonInput.value);
+            opts.headers = { "Content-Type": "application/json" };
+            opts.body = jsonInput.value;
+          }
+          const res = await fetch(url, opts);
+          const elapsed = Math.round(performance.now() - t0);
+          const text = await res.text();
+          let display = text;
+          try {
+            display = JSON.stringify(JSON.parse(text), null, 2);
+          } catch (_) {}
+          outPre.textContent = display;
+          setMeta("HTTP " + res.status + " (" + res.statusText + ") • " + elapsed + " ms", !res.ok);
+        } catch (err) {
+          setMeta("Request failed (CORS or network): " + err.message, true);
+        }
+      });
+
+      btnCopyFetch.addEventListener("click", function () {
+        const method = methodSel.value;
+        const url = urlInput.value.trim();
+        const hasBody = method !== "GET" && method !== "DELETE" && jsonInput.value.trim();
+        const snippet = hasBody
+          ? "fetch(" + JSON.stringify(url) + ", {\n  method: " + JSON.stringify(method) + ",\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify(" + jsonInput.value.trim() + ")\n}).then(r => r.json()).then(console.log);"
+          : "fetch(" + JSON.stringify(url) + ", { method: " + JSON.stringify(method) + " }).then(r => r.json()).then(console.log);";
+        navigator.clipboard.writeText(snippet).then(function () {
+          setMeta("Copied fetch() code to clipboard.", false);
+        });
+      });
+
+      btnCopyOut.addEventListener("click", function () {
+        navigator.clipboard.writeText(outPre.textContent).then(function () {
+          setMeta("Copied output to clipboard.", false);
+        });
+      });
+    })();
+  </script>
+<script>
+(function(){
+  var isAr = false;
+  if (!isAr) return;
+  document.documentElement.lang = "ar";
+  document.documentElement.dir = "rtl";
+  var t = document.getElementById("titleEl"); if (t) t.textContent = "JSON Formatter & API Tester";
+  var s = document.getElementById("btnSend"); if (s) s.textContent = "Send Request";
+  var f = document.getElementById("btnFormat"); if (f) f.textContent = "Format JSON";
+  var o = document.getElementById("outPre"); if (o && o.textContent.indexOf("Click Format JSON") !== -1) o.textContent = "Click Format JSON or Send Request to view output.";
+})();
+</script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">JSON Formatter & API Request Tester runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use JSON Formatter & API Request Tester?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is JSON Formatter & API Request Tester free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="json_base64.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">JSON & Base64 Tool</a>
+    <a href="landing_page_builder.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Landing Page Builder</a>
+    <a href="launch_kit_system.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Business & Launch Kit System</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "JSON Formatter \u0026 API Request Tester",
+    "description":  "JSON Formatter \u0026 API Request Tester runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/json_api_tester.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

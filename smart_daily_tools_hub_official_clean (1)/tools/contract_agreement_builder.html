@@ -1,0 +1,314 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Contract & Agreement Builder</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-2: #182340;
+    --text: #eef2ff;
+    --muted: #9aa7c7;
+    --accent: #38bdf8;
+    --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top left, #172554, var(--bg) 56%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 22px 16px 46px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 1.38rem; }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  select, input, textarea, button {
+    font-family: inherit; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); padding: 9px 12px; font-size: 0.92rem;
+  }
+  button { cursor: pointer; font-weight: 600; transition: transform 0.12s ease, opacity 0.15s ease; }
+  button:hover { opacity: 0.93; transform: translateY(-1px); }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; }
+  .btn-success { background: #16a34a; border: none; color: #fff; }
+  .grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 16px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 1.08rem; }
+  label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+  .field { margin-bottom: 12px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+  .doc-preview {
+    background: #080d1a; border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    white-space: pre-wrap; font-size: 0.92rem; min-height: 360px; color: #e2e8f0;
+  }
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; border: 1px solid var(--accent); padding: 8px 16px;
+    border-radius: 999px; font-size: 0.88rem; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+  @media print {
+    body { background: #fff; color: #000; }
+    header, .card:first-child, .no-print, .toast { display: none !important; }
+    .container, .card, .doc-preview { border: none; background: #fff; color: #000; padding: 0; margin: 0; }
+  }
+</style>
+  <meta name="description" content="Use Contract &amp; Agreement Builder free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/contract_agreement_builder.html" />
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1 id="t-title">Freelance Contract & NDA Builder</h1>
+      <p class="subtitle" id="t-sub">Draft clear service agreements or NDAs ready to copy or print as PDF.</p>
+    </div>
+    <div class="row">
+      <select id="langSelect" aria-label="Language">
+        <option value="ar">Arabic (RTL)</option>
+        <option value="en">English (LTR)</option>
+        <option value="es">Español (LTR)</option>
+        <option value="fr">Français (LTR)</option>
+      </select>
+      <button class="btn-success" id="btnCopy" type="button">Copy Agreement</button>
+      <button class="btn-primary no-print" id="btnPrint" type="button">Print / PDF</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="h-form">Agreement Details</h2>
+      <div class="field">
+        <label id="l-type" for="docType">Agreement Type</label>
+        <select id="docType" style="width:100%;">
+          <option value="service">Freelance / Service Agreement</option>
+          <option value="nda">Non-Disclosure Agreement (NDA)</option>
+        </select>
+      </div>
+      <div class="two-col field">
+        <div>
+          <label id="l-p1" for="partyA">Party A (Service Provider)</label>
+          <input type="text" id="partyA" style="width:100%;" value="Studio Partner A" />
+        </div>
+        <div>
+          <label id="l-p2" for="partyB">Party B (Client / Partner)</label>
+          <input type="text" id="partyB" style="width:100%;" value="Client Partner B" />
+        </div>
+      </div>
+      <div class="two-col field">
+        <div>
+          <label id="l-amount" for="amountVal">Value / Equivalent</label>
+          <input type="text" id="amountVal" style="width:100%;" value="$1,200" />
+        </div>
+        <div>
+          <label id="l-duration" for="durationVal">Timeframe</label>
+          <input type="text" id="durationVal" style="width:100%;" value="30 Days" />
+        </div>
+      </div>
+      <div class="field">
+        <label id="l-scope" for="scopeText">Scope of Work or Key Terms</label>
+        <textarea id="scopeText" rows="5" style="width:100%;">Design and develop a responsive web interface with source files and final review as scheduled.</textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="h-preview">Draft Agreement Preview</h2>
+      <div class="doc-preview" id="docOut"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const I18N = {
+    ar: {
+      dir: "rtl",
+      title: "Freelance Contract & NDA Builder",
+      sub: "Draft clear service agreements or NDAs ready to copy or print as PDF.",
+      copy: "Copy Agreement",
+      print: "Print / PDF",
+      form: "Agreement Details",
+      type: "Agreement Type",
+      p1: "Party A (Service Provider)",
+      p2: "Party B (Client / Partner)",
+      amount: "Value / Equivalent",
+      duration: "Timeframe",
+      scope: "Scope of Work or Key Terms",
+      preview: "Draft Agreement Preview",
+      copied: "Agreement copied",
+      buildDoc: (kind, a, b, amt, dur, sc, dt) => kind === "nda"
+        ? `Non-Disclosure Agreement (NDA)\nDate: ${dt}\n\nParty A: ${a}\nParty B: ${b}\nConfidentiality Term: ${dur}\nValue / Arrangement: ${amt}\n\nClauses:\n1. Both parties agree to keep all shared information, data, and files strictly confidential without external disclosure unless approved in writing.\n2. Scope & Details: ${sc}\n3. Confidentiality obligations remain in effect for the full duration stated above.\n\nParty A Signature: ___________________\nParty B Signature: ___________________`
+        : `Freelance / Service Agreement\nDate: ${dt}\n\nParty A: ${a}\nParty B: ${b}\nTimeline: ${dur}\nAgreed Fee: ${amt}\n\nScope of Work & Deliverables:\n${sc}\n\nGeneral Terms:\n- Work begins upon scope approval and agreed deposit.\n- Any out-of-scope changes require a separate written agreement.\n\nParty A Signature: ___________________\nParty B Signature: ___________________`
+    },
+    en: {
+      dir: "ltr",
+      title: "Freelance Contract & Service Agreement Builder",
+      sub: "Draft clear service agreements or NDAs ready to copy or export as PDF.",
+      copy: "Copy Agreement",
+      print: "Print / PDF",
+      form: "Agreement Details",
+      type: "Agreement Type",
+      p1: "Party A (Provider / Creator)",
+      p2: "Party B (Client / Counterparty)",
+      amount: "Fee / Consideration",
+      duration: "Duration / Term",
+      scope: "Scope of Work or Key Terms",
+      preview: "Generated Agreement Draft",
+      copied: "Agreement copied",
+      buildDoc: (kind, a, b, amt, dur, sc, dt) => kind === "nda"
+        ? `NON-DISCLOSURE AGREEMENT (NDA)\nDate: ${dt}\n\nParty A: ${a}\nParty B: ${b}\nConfidentiality Term: ${dur}\nCommercial Reference: ${amt}\n\nTerms:\n1. Both parties agree to keep all shared proprietary information, code, and files strictly confidential.\n2. Scope & Details: ${sc}\n3. Confidentiality obligations remain in effect for the stated term.\n\nSignature (Party A): ___________________\nSignature (Party B): ___________________`
+        : `SERVICE & FREELANCE AGREEMENT\nDate: ${dt}\n\nService Provider: ${a}\nClient: ${b}\nTerm / Timeline: ${dur}\nAgreed Fee: ${amt}\n\nScope of Work:\n${sc}\n\nGeneral Terms:\n- Work commences upon scope confirmation and agreed payment terms.\n- Out-of-scope revisions require mutual written approval.\n\nSignature (Provider): ___________________\nSignature (Client): ___________________`
+    },
+    es: {
+      dir: "ltr",
+      title: "Generador de Contratos y Acuerdos de Servicio",
+      sub: "Redacta acuerdos de servicio o NDA listos para copiar o imprimir en PDF.",
+      copy: "Copiar",
+      print: "Imprimir / PDF",
+      form: "Datos del Acuerdo",
+      type: "Tipo de Acuerdo",
+      p1: "Parte A (Proveedor)",
+      p2: "Parte B (Cliente)",
+      amount: "Monto / Honorarios",
+      duration: "Plazo",
+      scope: "Alcance o Términos Clave",
+      preview: "Borrador del Acuerdo",
+      copied: "Copiado",
+      buildDoc: (kind, a, b, amt, dur, sc, dt) => kind === "nda"
+        ? `ACUERDO DE CONFIDENCIALIDAD (NDA)\nFecha: ${dt}\n\nParte A: ${a}\nParte B: ${b}\nPlazo: ${dur}\nReferencia: ${amt}\n\nCláusulas:\n${sc}\n\nFirma Parte A: ___________________\nFirma Parte B: ___________________`
+        : `CONTRATO DE PRESTACIÓN DE SERVICIOS\nFecha: ${dt}\n\nProveedor: ${a}\nCliente: ${b}\nPlazo: ${dur}\nHonorarios: ${amt}\n\nAlcance:\n${sc}\n\nFirma Proveedor: ___________________\nFirma Cliente: ___________________`
+    },
+    fr: {
+      dir: "ltr",
+      title: "Générateur de Contrats et Accords de Service",
+      sub: "Rédigez des contrats de prestation ou NDA prêts à copier ou exporter en PDF.",
+      copy: "Copier",
+      print: "Imprimer / PDF",
+      form: "Informations du Contrat",
+      type: "Type d'Accord",
+      p1: "Partie A (Prestataire)",
+      p2: "Partie B (Client)",
+      amount: "Montant / Rémunération",
+      duration: "Durée",
+      scope: "Périmètre ou Clauses Clés",
+      preview: "Aperçu du Contrat",
+      copied: "Copié",
+      buildDoc: (kind, a, b, amt, dur, sc, dt) => kind === "nda"
+        ? `ACCORD DE CONFIDENTIALITÉ (NDA)\nDate : ${dt}\n\nPartie A : ${a}\nPartie B : ${b}\nDurée : ${dur}\nRéférence : ${amt}\n\nClauses :\n${sc}\n\nSignature Partie A : ___________________\nSignature Partie B : ___________________`
+        : `CONTRAT DE PRESTATION DE SERVICES\nDate : ${dt}\n\nPrestataire : ${a}\nClient : ${b}\nDurée : ${dur}\nRémunération : ${amt}\n\nPérimètre :\n${sc}\n\nSignature Prestataire : ___________________\nSignature Client : ___________________`
+    }
+  };
+
+  let lang = "en";
+  if (!I18N[lang]) lang = "ar";
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._id);
+    t._id = setTimeout(() => t.classList.remove("show"), 1600);
+  }
+
+  function renderDoc() {
+    const d = I18N[lang] || I18N.ar;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = d.dir;
+    document.getElementById("langSelect").value = lang;
+    document.getElementById("t-title").textContent = d.title;
+    document.getElementById("t-sub").textContent = d.sub;
+    document.getElementById("btnCopy").textContent = d.copy;
+    document.getElementById("btnPrint").textContent = d.print;
+    document.getElementById("h-form").textContent = d.form;
+    document.getElementById("l-type").textContent = d.type;
+    document.getElementById("l-p1").textContent = d.p1;
+    document.getElementById("l-p2").textContent = d.p2;
+    document.getElementById("l-amount").textContent = d.amount;
+    document.getElementById("l-duration").textContent = d.duration;
+    document.getElementById("l-scope").textContent = d.scope;
+    document.getElementById("h-preview").textContent = d.preview;
+
+    const kind = document.getElementById("docType").value;
+    const a = document.getElementById("partyA").value.trim() || "Party A";
+    const b = document.getElementById("partyB").value.trim() || "Party B";
+    const amt = document.getElementById("amountVal").value.trim() || "-";
+    const dur = document.getElementById("durationVal").value.trim() || "-";
+    const sc = document.getElementById("scopeText").value.trim() || "-";
+    const dt = new Date().toISOString().slice(0, 10);
+
+    document.getElementById("docOut").textContent = d.buildDoc(kind, a, b, amt, dur, sc, dt);
+  }
+
+  document.getElementById("langSelect").addEventListener("change", e => { lang = e.target.value; renderDoc(); });
+  ["docType", "partyA", "partyB", "amountVal", "durationVal", "scopeText"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderDoc);
+    document.getElementById(id).addEventListener("change", renderDoc);
+  });
+  document.getElementById("btnCopy").addEventListener("click", () => {
+    navigator.clipboard?.writeText(document.getElementById("docOut").textContent).catch(() => {});
+    showToast((I18N[lang] || I18N.ar).copied);
+  });
+  document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+  renderDoc();
+})();
+</script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Contract & Agreement Builder runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Contract & Agreement Builder?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Contract & Agreement Builder free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="ecommerce_profit_hub.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">E-Commerce Pricing & Profit Hub</a>
+    <a href="faceless_video_planner.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Faceless Video Planner</a>
+    <a href="finance_system.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Personal Finance System</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Contract \u0026 Agreement Builder",
+    "description":  "Contract \u0026 Agreement Builder runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/contract_agreement_builder.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

@@ -1,0 +1,456 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wi-Fi Voucher Generator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .back-link {
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    label { font-size: 0.84rem; color: #cbd5e1; display: block; margin-bottom: 6px; }
+    select, input, textarea, button {
+      font-family: inherit;
+      color: #ffffff;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: #111827;
+    }
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 9px 11px;
+    }
+    .checks-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(17,24,39,0.7);
+      border: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+    }
+    .chk { display: flex; align-items: center; gap: 7px; cursor: pointer; margin: 0; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    button {
+      padding: 10px 15px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btn-gen { background: rgba(16,185,129,0.25); border-color: rgba(16,185,129,0.65); }
+    .btn-dl { background: rgba(59,130,246,0.25); border-color: rgba(59,130,246,0.65); }
+    .btn-print { background: rgba(168,85,247,0.24); border-color: rgba(168,85,247,0.6); }
+    .btn-warn { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.55); }
+    .status {
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      color: #6ee7b7;
+      line-height: 1.5;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(17,24,39,0.8);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      text-align: right;
+      font-size: 0.9rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    th {
+      background: rgba(255,255,255,0.06);
+      color: #e2e8f0;
+      font-family: system-ui, sans-serif;
+    }
+    @media print {
+      body { background: #ffffff; color: #000000; padding: 0; }
+      .wrap { background: #ffffff; border: none; color: #000000; }
+      .top-bar, .settings-grid, .checks-row, .btn-row, .status { display: none !important; }
+      .table-wrap { border: 1px solid #cbd5e1; background: #ffffff; }
+      th, td { color: #000000; border-bottom: 1px solid #cbd5e1; }
+      th { background: #f1f5f9; }
+    }
+  </style>
+  <meta name="description" content="Use Wi-Fi Voucher Generator free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/wifi_cards.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <a class="back-link" href="../index.html">← Back to Hub</a>
+      <span id="history-count" style="font-size:0.85rem;color:#94a3b8;">Saved History: 0 vouchers</span>
+    </div>
+
+    <h1 style="margin:0 0 6px 0;font-size:1.3rem;">Wi-Fi & Mikrotik Voucher Generator</h1>
+    <p style="margin:0 0 16px 0;color:#94a3b8;font-size:0.92rem;">Generate unique batches of Wi-Fi vouchers by tier, length, and export to print, TXT, or CSV.</p>
+
+    <div class="settings-grid">
+      <label>Voucher Tier / Pattern:
+        <select id="preset-select">
+          <option value="tier200">Tier 200 (9-digit user + 5-digit PIN)</option>
+          <option value="tier500">Tier 500 (2 letters + digits + PIN)</option>
+          <option value="userOnly">Username only (no password)</option>
+          <option value="custom">Fully Custom</option>
+        </select>
+      </label>
+
+      <label>Number of Vouchers:
+        <input id="count-input" type="number" min="1" max="500" value="50" />
+      </label>
+
+      <label>Network / Tier Name (optional):
+        <input id="label-input" type="text" placeholder="e.g. North Wi-Fi - Tier 200" />
+      </label>
+
+      <label>Username Format:
+        <select id="user-mode">
+          <option value="digits">Digits Only (0-9)</option>
+          <option value="alpha2_digits">2 Letters + Digits</option>
+          <option value="alnum">Letters & Digits</option>
+        </select>
+      </label>
+
+      <label>Username Length:
+        <input id="user-len" type="number" min="4" max="20" value="9" />
+      </label>
+
+      <label>Password Length:
+        <input id="pass-len" type="number" min="0" max="20" value="5" />
+      </label>
+    </div>
+
+    <div class="checks-row">
+      <label class="chk"><input type="checkbox" id="no-pass-chk" /> Username only (no password)</label>
+      <label class="chk"><input type="checkbox" id="prevent-dup-chk" checked /> Prevent duplicate vouchers across batches</label>
+      <label class="chk"><input type="checkbox" id="pass-digits-chk" checked /> Digits-only password</label>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" id="gen-btn" class="btn-gen">Generate Batch Now</button>
+      <button type="button" id="dl-txt-btn" class="btn-dl">Download TXT</button>
+      <button type="button" id="dl-csv-btn" class="btn-dl">Download CSV</button>
+      <button type="button" id="print-btn" class="btn-print">Print Vouchers</button>
+      <button type="button" id="reset-hist-btn" class="btn-warn">Reset Duplicate History</button>
+    </div>
+
+    <div id="status-msg" class="status">Choose tier and batch size (e.g. 50 or 100) and click Generate Batch.</div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:65px;">#</th>
+            <th>Username</th>
+            <th>Password</th>
+            <th>Category / Note</th>
+          </tr>
+        </thead>
+        <tbody id="cards-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var STORAGE_KEY = 'zaid_wifi_cards_seen_v1';
+    var presetEl = document.getElementById('preset-select');
+    var countEl = document.getElementById('count-input');
+    var labelEl = document.getElementById('label-input');
+    var userModeEl = document.getElementById('user-mode');
+    var userLenEl = document.getElementById('user-len');
+    var passLenEl = document.getElementById('pass-len');
+    var noPassChk = document.getElementById('no-pass-chk');
+    var preventDupChk = document.getElementById('prevent-dup-chk');
+    var passDigitsChk = document.getElementById('pass-digits-chk');
+    var genBtn = document.getElementById('gen-btn');
+    var dlTxtBtn = document.getElementById('dl-txt-btn');
+    var dlCsvBtn = document.getElementById('dl-csv-btn');
+    var printBtn = document.getElementById('print-btn');
+    var resetHistBtn = document.getElementById('reset-hist-btn');
+    var tbody = document.getElementById('cards-tbody');
+    var statusEl = document.getElementById('status-msg');
+    var histCountEl = document.getElementById('history-count');
+
+    var latestCards = [];
+
+    function getSeenSet() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveSeenSet(setObj) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(setObj).slice(-50000)));
+      } catch (e) {}
+      updateHistoryLabel(setObj.size);
+    }
+
+    function updateHistoryLabel(n) {
+      histCountEl.textContent = 'Saved History: ' + n.toLocaleString() + ' vouchers';
+    }
+
+    function randChar(chars) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        var buf = new Uint32Array(1);
+        window.crypto.getRandomValues(buf);
+        return chars[buf[0] % chars.length];
+      }
+      return chars[Math.floor(Math.random() * chars.length)];
+    }
+
+    function makeUsername(mode, len) {
+      var digits = '0123456789';
+      var letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      var alnum = digits + letters;
+      var target = Math.max(4, Math.min(20, parseInt(len, 10) || 9));
+
+      if (mode === 'digits') {
+        var dOut = randChar('123456789');
+        while (dOut.length < target) dOut += randChar(digits);
+        return dOut;
+      }
+
+      if (mode === 'alpha2_digits') {
+        var prefix = randChar(letters) + randChar(letters);
+        var rem = Math.max(2, target - 2);
+        var numPart = '';
+        while (numPart.length < rem) numPart += randChar(digits);
+        return prefix + numPart;
+      }
+
+      var aOut = randChar(letters);
+      while (aOut.length < target) aOut += randChar(alnum);
+      return aOut;
+    }
+
+    function makePassword(len, digitsOnly) {
+      if (noPassChk.checked) return '-';
+      var target = Math.max(3, Math.min(20, parseInt(len, 10) || 5));
+      var pool = digitsOnly ? '0123456789' : '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+      var out = '';
+      while (out.length < target) out += randChar(pool);
+      return out;
+    }
+
+    function applyPreset() {
+      var p = presetEl.value;
+      if (p === 'tier200') {
+        userModeEl.value = 'digits';
+        userLenEl.value = 9;
+        passLenEl.value = 5;
+        noPassChk.checked = false;
+        passDigitsChk.checked = true;
+        if (!labelEl.value) labelEl.value = 'Tier 200';
+      } else if (p === 'tier500') {
+        userModeEl.value = 'alpha2_digits';
+        userLenEl.value = 8;
+        passLenEl.value = 6;
+        noPassChk.checked = false;
+        passDigitsChk.checked = false;
+        if (!labelEl.value) labelEl.value = 'Tier 500';
+      } else if (p === 'userOnly') {
+        userModeEl.value = 'digits';
+        userLenEl.value = 9;
+        noPassChk.checked = true;
+      }
+    }
+
+    function renderCards(cards) {
+      tbody.innerHTML = '';
+      cards.forEach(function (c, idx) {
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + (idx + 1) + '</td>' +
+          '<td>' + c.user + '</td>' +
+          '<td>' + c.pass + '</td>' +
+          '<td>' + (c.label || '-') + '</td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    function generateBatch() {
+      var count = Math.max(1, Math.min(500, parseInt(countEl.value, 10) || 50));
+      var mode = userModeEl.value;
+      var uLen = parseInt(userLenEl.value, 10) || 9;
+      var pLen = parseInt(passLenEl.value, 10) || 5;
+      var label = (labelEl.value || '').trim();
+      var seen = getSeenSet();
+      var batchSeen = new Set();
+      var result = [];
+      var guards = 0;
+
+      while (result.length < count && guards < count * 80) {
+        guards++;
+        var u = makeUsername(mode, uLen);
+        var p = makePassword(pLen, passDigitsChk.checked);
+        var key = u + '::' + p;
+
+        if (batchSeen.has(key) || batchSeen.has(u)) continue;
+        if (preventDupChk.checked && (seen.has(key) || seen.has(u))) continue;
+
+        batchSeen.add(key);
+        batchSeen.add(u);
+        if (preventDupChk.checked) {
+          seen.add(key);
+          seen.add(u);
+        }
+
+        result.push({ user: u, pass: p, label: label });
+      }
+
+      if (preventDupChk.checked) saveSeenSet(seen);
+      latestCards = result;
+      renderCards(result);
+      statusEl.textContent = 'Generated ' + result.length + ' unique vouchers generated' + (label ? (' (' + label + ')') : '') + '.';
+    }
+
+    function downloadFile(filename, content, mime) {
+      if (!latestCards.length) {
+        statusEl.textContent = 'Generate vouchers first before downloading.';
+        return;
+      }
+      var blob = new Blob([content], { type: mime + ';charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    presetEl.addEventListener('change', applyPreset);
+    genBtn.addEventListener('click', generateBatch);
+
+    dlTxtBtn.addEventListener('click', function () {
+      var lines = latestCards.map(function (c, i) {
+        return (i + 1) + ' | User: ' + c.user + (c.pass !== '-' ? (' | Pass: ' + c.pass) : '') + (c.label ? (' | ' + c.label) : '');
+      });
+      downloadFile('wifi-cards.txt', lines.join('\n'), 'text/plain');
+    });
+
+    dlCsvBtn.addEventListener('click', function () {
+      var rows = ['index,username,password,label'].concat(
+        latestCards.map(function (c, i) {
+          return (i + 1) + ',"' + c.user + '","' + c.pass + '","' + (c.label || '').replace(/"/g, '""') + '"';
+        })
+      );
+      downloadFile('wifi-cards.csv', rows.join('\n'), 'text/csv');
+    });
+
+    printBtn.addEventListener('click', function () {
+      if (!latestCards.length) {
+        statusEl.textContent = 'Generate vouchers first before printing.';
+        return;
+      }
+      window.print();
+    });
+
+    resetHistBtn.addEventListener('click', function () {
+      localStorage.removeItem(STORAGE_KEY);
+      updateHistoryLabel(0);
+      statusEl.textContent = 'Duplicate history cleared.';
+    });
+
+    updateHistoryLabel(getSeenSet().size);
+    applyPreset();
+    generateBatch();
+  })();
+  </script>
+<script src="../i18n.js"></script>
+
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Wi-Fi Voucher Generator runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Wi-Fi Voucher Generator?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Wi-Fi Voucher Generator free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="word_counter.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Word & Character Counter</a>
+    <a href="ai_product_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">AI Product & Content Studio</a>
+    <a href="ai_token_cost_tracker.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">AI Token Cost Tracker</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Wi-Fi Voucher Generator",
+    "description":  "Wi-Fi Voucher Generator runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/wifi_cards.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

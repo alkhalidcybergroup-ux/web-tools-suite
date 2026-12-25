@@ -1,0 +1,472 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Image & PDF Studio</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #111b2e;
+      --card-2: #16233b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #132544, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 20px;
+    }
+    .brand { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn, select, input, textarea {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 13px; font-size: 14px; outline: none; font-family: inherit;
+    }
+    .btn { cursor: pointer; font-weight: 700; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none; color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn { padding: 10px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); color: var(--muted); font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .preview-box {
+      margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--card-2);
+      border: 1px dashed rgba(148,163,184,0.3); text-align: center;
+    }
+    .preview-box img { max-width: 100%; max-height: 300px; border-radius: 10px; }
+    textarea { width: 100%; min-height: 170px; resize: vertical; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .hidden { display: none; }
+  </style>
+  <meta name="description" content="Use Smart Image &amp; PDF Studio free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/media_pdf_studio.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand" data-t="title">Smart Image & PDF Studio</div>
+      <div class="actions">
+        
+        <a href="../index.html" class="btn" data-t="home">Back to Home</a>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="img" data-t="tabImg">Convert & Compress Images</button>
+      <button class="tab-btn" data-tab="pdf" data-t="tabPdf">Create PDF from Images</button>
+      <button class="tab-btn" data-tab="doc" data-t="tabDoc">Editor & File Export</button>
+    </div>
+
+    <div id="tab-img">
+      <div class="card">
+        <h3 data-t="imgTitle">Convert, Compress & Resize Image</h3>
+        <div class="form-row">
+          <div>
+            <label data-t="pickImg">Select Image</label>
+            <input type="file" id="imgFile" accept="image/*" />
+          </div>
+          <div>
+            <label data-t="outFormat">Target Format</label>
+            <select id="imgFormat">
+              <option value="image/jpeg">JPG / JPEG</option>
+              <option value="image/png">PNG</option>
+              <option value="image/webp">WEBP</option>
+            </select>
+          </div>
+          <div>
+            <label data-t="qualityLbl">Quality (10 - 100)</label>
+            <input type="number" id="imgQuality" value="82" min="10" max="100" />
+          </div>
+          <div>
+            <label data-t="maxWidthLbl">Max Width (px - 0 keeps original)</label>
+            <input type="number" id="imgMaxW" value="1280" min="0" max="8000" />
+          </div>
+        </div>
+        <div class="actions">
+          <button id="processImgBtn" class="btn btn-primary" type="button" data-t="processImgBtn">Process & Download Image</button>
+        </div>
+        <div id="imgMeta" class="note"></div>
+        <div class="preview-box">
+          <img id="imgPreview" alt="Preview" src="" style="display:none;" />
+          <div id="imgEmpty" class="note" data-t="noImg">No image selected yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-pdf" class="hidden">
+      <div class="card">
+        <h3 data-t="pdfTitle">Merge Image(s) into PDF</h3>
+        <div class="form-row">
+          <div>
+            <label data-t="pickMultiImg">Select Image(s)</label>
+            <input type="file" id="pdfImgs" accept="image/*" multiple />
+          </div>
+          <div>
+            <label data-t="pdfNameLbl">PDF File Name</label>
+            <input type="text" id="pdfName" value="images_bundle" />
+          </div>
+        </div>
+        <button id="buildPdfBtn" class="btn btn-success" type="button" data-t="buildPdfBtn">Create & Download PDF</button>
+        <div id="pdfStatus" class="note"></div>
+      </div>
+    </div>
+
+    <div id="tab-doc" class="hidden">
+      <div class="card">
+        <h3 data-t="docTitle">Text Editor & File Export (TXT / HTML / CSV)</h3>
+        <div class="form-row">
+          <div>
+            <label data-t="fileNameLbl">File Name</label>
+            <input type="text" id="docName" value="document" />
+          </div>
+          <div>
+            <label data-t="fileExtLbl">Export Format</label>
+            <select id="docExt">
+              <option value="txt">TXT</option>
+              <option value="html">HTML</option>
+              <option value="csv">CSV</option>
+            </select>
+          </div>
+        </div>
+        <textarea id="docArea" placeholder="Type or paste text here..."></textarea>
+        <div class="actions" style="margin-top:12px;">
+          <button id="exportDocBtn" class="btn btn-primary" type="button" data-t="exportDocBtn">Download File</button>
+          <button id="printDocBtn" class="btn" type="button" data-t="printBtn">Print / Save PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const STRINGS = {
+      ar: {
+        title: 'Smart Image & PDF Studio',
+        home: 'Back to Home',
+        tabImg: 'Convert & Compress Images',
+        tabPdf: 'Create PDF from Images',
+        tabDoc: 'Editor & File Export',
+        imgTitle: 'Convert, Compress & Resize Image',
+        pickImg: 'Select Image',
+        outFormat: 'Target Format',
+        qualityLbl: 'Quality (10 - 100)',
+        maxWidthLbl: 'Max Width (px - 0 keeps original)',
+        processImgBtn: 'Process & Download Image',
+        noImg: 'No image selected yet.',
+        pdfTitle: 'Merge Image(s) into PDF',
+        pickMultiImg: 'Select Image(s)',
+        pdfNameLbl: 'PDF File Name',
+        buildPdfBtn: 'Create & Download PDF',
+        docTitle: 'Text Editor & File Export (TXT / HTML / CSV)',
+        fileNameLbl: 'File Name',
+        fileExtLbl: 'Export Format',
+        exportDocBtn: 'Download File',
+        printBtn: 'Print / Save PDF'
+      },
+      en: {
+        title: 'Smart Image, File & PDF Studio',
+        home: 'Back to Home',
+        tabImg: 'Convert & Compress Images',
+        tabPdf: 'Images to PDF Builder',
+        tabDoc: 'Text & File Exporter',
+        imgTitle: 'Convert Format, Compress & Resize Image',
+        pickImg: 'Select Image',
+        outFormat: 'Target Format',
+        qualityLbl: 'Quality (10 - 100)',
+        maxWidthLbl: 'Max Width (px - 0 for original)',
+        processImgBtn: 'Process & Download Image',
+        noImg: 'No image selected yet.',
+        pdfTitle: 'Combine One or More Images into a PDF',
+        pickMultiImg: 'Select Images',
+        pdfNameLbl: 'PDF File Name',
+        buildPdfBtn: 'Generate & Download PDF',
+        docTitle: 'Text Editor & File Exporter (TXT / HTML / CSV)',
+        fileNameLbl: 'File Name',
+        fileExtLbl: 'Export Format',
+        exportDocBtn: 'Download File',
+        printBtn: 'Print / Save PDF'
+      }
+    };
+
+    let lang = localStorage.getItem('smart_hub_lang') || 'ar';
+    let loadedImg = null;
+
+    function applyLang() {
+      const isEn = lang === 'en';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+      localStorage.setItem('smart_hub_lang', lang);
+      document.querySelectorAll('[data-t]').forEach(el => {
+        const k = el.getAttribute('data-t');
+        if (STRINGS[lang][k]) el.textContent = STRINGS[lang][k];
+      });
+    }
+
+    document.getElementById('langToggle').onclick = () => {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      applyLang();
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = btn.getAttribute('data-tab');
+        ['img', 'pdf', 'doc'].forEach(id => {
+          document.getElementById('tab-' + id).classList.toggle('hidden', id !== t);
+        });
+      };
+    });
+
+    document.getElementById('imgFile').onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImg = img;
+          const prev = document.getElementById('imgPreview');
+          prev.src = ev.target.result;
+          prev.style.display = 'inline-block';
+          document.getElementById('imgEmpty').style.display = 'none';
+          const kb = (file.size / 1024).toFixed(1);
+          document.getElementById('imgMeta').textContent = img.naturalWidth + ' x ' + img.naturalHeight + ' px | ' + kb + ' KB';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById('processImgBtn').onclick = () => {
+      if (!loadedImg) return;
+      const mime = document.getElementById('imgFormat').value;
+      const q = Math.min(100, Math.max(10, parseInt(document.getElementById('imgQuality').value, 10) || 82)) / 100;
+      const maxW = Math.max(0, parseInt(document.getElementById('imgMaxW').value, 10) || 0);
+      let w = loadedImg.naturalWidth;
+      let h = loadedImg.naturalHeight;
+      if (maxW > 0 && w > maxW) {
+        h = Math.round((h * maxW) / w);
+        w = maxW;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(loadedImg, 0, 0, w, h);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const ext = mime.split('/')[1].replace('jpeg', 'jpg');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'converted_' + w + 'x' + h + '.' + ext;
+        a.click();
+        document.getElementById('imgMeta').textContent = w + ' x ' + h + ' px | ' + (blob.size / 1024).toFixed(1) + ' KB';
+      }, mime, q);
+    };
+
+    function createPdfFromJpegs(items) {
+      const encoder = new TextEncoder();
+      const chunks = [];
+      let offset = 0;
+      const offsets = [0];
+
+      function pushStr(str) {
+        const b = encoder.encode(str);
+        chunks.push(b);
+        offset += b.length;
+      }
+
+      function pushBytes(arr) {
+        chunks.push(arr);
+        offset += arr.length;
+      }
+
+      pushStr('%PDF-1.4\n');
+      const count = items.length;
+      const catalogId = 1;
+      const pagesId = 2;
+      const pageIds = [];
+      const imgIds = [];
+      const contentIds = [];
+      let nextId = 3;
+
+      for (let i = 0; i < count; i++) {
+        pageIds.push(nextId++);
+        imgIds.push(nextId++);
+        contentIds.push(nextId++);
+      }
+
+      offsets[catalogId] = offset;
+      pushStr(catalogId + ' 0 obj\n<< /Type /Catalog /Pages ' + pagesId + ' 0 R >>\nendobj\n');
+
+      offsets[pagesId] = offset;
+      pushStr(pagesId + ' 0 obj\n<< /Type /Pages /Kids [' + pageIds.map(id => id + ' 0 R').join(' ') + '] /Count ' + count + ' >>\nendobj\n');
+
+      for (let i = 0; i < count; i++) {
+        const it = items[i];
+        const wPt = 595;
+        const hPt = 842;
+        const scale = Math.min((wPt - 40) / it.w, (hPt - 40) / it.h);
+        const drawW = Math.round(it.w * scale);
+        const drawH = Math.round(it.h * scale);
+        const xPos = Math.round((wPt - drawW) / 2);
+        const yPos = Math.round((hPt - drawH) / 2);
+        const streamCmd = 'q ' + drawW + ' 0 0 ' + drawH + ' ' + xPos + ' ' + yPos + ' cm /Im' + i + ' Do Q\n';
+
+        offsets[pageIds[i]] = offset;
+        pushStr(pageIds[i] + ' 0 obj\n<< /Type /Page /Parent ' + pagesId + ' 0 R /MediaBox [0 0 ' + wPt + ' ' + hPt + '] /Resources << /XObject << /Im' + i + ' ' + imgIds[i] + ' 0 R >> >> /Contents ' + contentIds[i] + ' 0 R >>\nendobj\n');
+
+        offsets[imgIds[i]] = offset;
+        pushStr(imgIds[i] + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + it.w + ' /Height ' + it.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + it.bytes.length + ' >>\nstream\n');
+        pushBytes(it.bytes);
+        pushStr('\nendstream\nendobj\n');
+
+        offsets[contentIds[i]] = offset;
+        pushStr(contentIds[i] + ' 0 obj\n<< /Length ' + streamCmd.length + ' >>\nstream\n' + streamCmd + 'endstream\nendobj\n');
+      }
+
+      const xrefStart = offset;
+      const totalObjs = nextId - 1;
+      pushStr('xref\n0 ' + (totalObjs + 1) + '\n0000000000 65535 f \n');
+      for (let id = 1; id <= totalObjs; id++) {
+        pushStr(String(offsets[id] || 0).padStart(10, '0') + ' 00000 n \n');
+      }
+      pushStr('trailer\n<< /Size ' + (totalObjs + 1) + ' /Root ' + catalogId + ' 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF');
+
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+
+    document.getElementById('buildPdfBtn').onclick = async () => {
+      const files = Array.from(document.getElementById('pdfImgs').files || []);
+      if (!files.length) return;
+      const statusEl = document.getElementById('pdfStatus');
+      statusEl.textContent = lang === 'en' ? 'Building PDF...' : 'Generating PDF...';
+
+      const jpegItems = [];
+      for (const f of files) {
+        const dataUrl = await new Promise((res) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(f);
+        });
+        const img = await new Promise((res) => {
+          const im = new Image();
+          im.onload = () => res(im);
+          im.src = dataUrl;
+        });
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext('2d').drawImage(img, 0, 0);
+        const jpgBlob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.9));
+        const buf = await jpgBlob.arrayBuffer();
+        jpegItems.push({ w: img.naturalWidth, h: img.naturalHeight, bytes: new Uint8Array(buf) });
+      }
+
+      const pdfBlob = createPdfFromJpegs(jpegItems);
+      const name = ((document.getElementById('pdfName').value || 'images_bundle').trim() || 'images_bundle') + '.pdf';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(pdfBlob);
+      a.download = name;
+      a.click();
+      statusEl.textContent = (lang === 'en' ? 'Downloaded: ' : 'Downloaded: ') + name;
+    };
+
+    document.getElementById('exportDocBtn').onclick = () => {
+      const text = document.getElementById('docArea').value || '';
+      const name = (document.getElementById('docName').value || 'document').trim() || 'document';
+      const ext = document.getElementById('docExt').value;
+      const mimeMap = {
+        txt: 'text/plain;charset=utf-8;',
+        html: 'text/html;charset=utf-8;',
+        csv: 'text/csv;charset=utf-8;'
+      };
+      const safeText = text.replace(/</g, '&lt;');
+      const content = ext === 'html'
+        ? '<!DOCTYPE html><html><meta charset="utf-8"><body><pre>' + safeText + '</pre></body></html>'
+        : text;
+      const blob = new Blob(['\uFEFF' + content], { type: mimeMap[ext] });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name + '.' + ext;
+      a.click();
+    };
+
+    document.getElementById('printDocBtn').onclick = () => {
+      const text = document.getElementById('docArea').value || '';
+      const w = window.open('', '_blank');
+      if (!w) return;
+      w.document.write('<pre style="font-family:sans-serif;white-space:pre-wrap;padding:24px;">' + text.replace(/</g, '&lt;') + '</pre>');
+      w.document.close();
+      w.print();
+    };
+
+    applyLang();
+  })();
+  </script>
+
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Smart Image & PDF Studio runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Smart Image & PDF Studio?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Smart Image & PDF Studio free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="media_suite.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Image, PDF & Screen Translate</a>
+    <a href="net_speed.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Net Speed</a>
+    <a href="password_gen.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Password Generator & Checker</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Smart Image \u0026 PDF Studio",
+    "description":  "Smart Image \u0026 PDF Studio runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/media_pdf_studio.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
+

@@ -1,0 +1,391 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Qibla Compass</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .back-link {
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, select, input {
+      font-family: inherit;
+      color: #ffffff;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: #111827;
+    }
+    button {
+      padding: 9px 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .btn-gps { background: rgba(16,185,129,0.22); border-color: rgba(16,185,129,0.6); }
+    .btn-motion { background: rgba(59,130,246,0.22); border-color: rgba(59,130,246,0.6); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      align-items: center;
+    }
+    .compass-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .dial {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(16,185,129,0.14) 0%, rgba(15,23,42,0.92) 72%, rgba(255,255,255,0.06) 100%);
+      border: 2px solid rgba(255,255,255,0.2);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4), inset 0 0 22px rgba(0,0,0,0.5);
+      transition: transform 0.14s ease-out;
+    }
+    .cardinal { position: absolute; font-weight: 700; font-size: 0.85rem; color: #94a3b8; }
+    .n { top: 10px; left: 50%; transform: translateX(-50%); }
+    .s { bottom: 10px; left: 50%; transform: translateX(-50%); }
+    .e { right: 12px; top: 50%; transform: translateY(-50%); }
+    .w { left: 12px; top: 50%; transform: translateY(-50%); }
+    .arrow-arm {
+      position: absolute;
+      inset: 0;
+      transform: rotate(0deg);
+      transition: transform 0.14s ease-out;
+    }
+    .pointer-head {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .q-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(16,185,129,0.25);
+      color: #6ee7b7;
+      border: 1px solid rgba(16,185,129,0.5);
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+    .triangle {
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-bottom: 24px solid #10b981;
+    }
+    .stem {
+      position: absolute;
+      top: 42px;
+      bottom: 120px;
+      left: 50%;
+      width: 3px;
+      transform: translateX(-50%);
+      background: linear-gradient(to bottom, #10b981, transparent);
+    }
+    .center-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #ffffff;
+      border: 3px solid #10b981;
+    }
+    .readout {
+      margin-top: 12px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      text-align: center;
+    }
+    .controls { display: flex; flex-direction: column; gap: 12px; }
+    label { font-size: 0.86rem; color: #cbd5e1; display: block; }
+    select, input { width: 100%; margin-top: 5px; padding: 9px 11px; }
+    .coords-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .status { font-size: 0.86rem; line-height: 1.6; color: #cbd5e1; }
+  </style>
+  <meta name="description" content="Use Smart Qibla Compass free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/qibla.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <a class="back-link" href="../index.html">← Back to Hub</a>
+      <div class="actions">
+        <button type="button" id="qibla-gps-btn" class="btn-gps">Detect My Location (GPS)</button>
+        <button type="button" id="qibla-motion-btn" class="btn-motion">Enable Mobile Compass</button>
+      </div>
+    </div>
+
+    <h1 style="margin:0 0 6px 0;font-size:1.3rem;">Smart Qibla Compass</h1>
+    <p style="margin:0 0 18px 0;color:#94a3b8;font-size:0.92rem;">Interactive compass and arrow to calculate Qibla angle and distance via GPS or city.</p>
+
+    <div class="grid">
+      <div class="compass-col">
+        <div id="qibla-dial" class="dial">
+          <span class="cardinal n">N</span>
+          <span class="cardinal s">S</span>
+          <span class="cardinal e">E</span>
+          <span class="cardinal w">W</span>
+          <div id="qibla-arrow-arm" class="arrow-arm">
+            <div class="pointer-head">
+              <span class="q-badge">Qibla</span>
+              <div class="triangle"></div>
+            </div>
+            <div class="stem"></div>
+          </div>
+          <div class="center-dot"></div>
+        </div>
+        <div id="qibla-readout" class="readout">Qibla Angle: --° | Distance: -- km</div>
+      </div>
+
+      <div class="controls">
+        <label>Quick City Select:
+          <select id="qibla-city-select">
+            <option value="">-- Select City --</option>
+            <option value="15.3694,44.1910">Sana'a, Yemen</option>
+            <option value="12.7855,45.0187">Aden, Yemen</option>
+            <option value="24.7136,46.6753">Riyadh, Saudi Arabia</option>
+            <option value="21.3891,39.8579">Makkah, Saudi Arabia</option>
+            <option value="30.0444,31.2357">Cairo, Egypt</option>
+            <option value="41.0082,28.9784">Istanbul, Turkey</option>
+            <option value="51.5072,-0.1276">London, UK</option>
+          </select>
+        </label>
+
+        <div class="coords-row">
+          <label>Latitude (Lat)
+            <input id="qibla-lat" type="number" step="any" placeholder="15.3694">
+          </label>
+          <label>Longitude (Lng)
+            <input id="qibla-lng" type="number" step="any" placeholder="44.1910">
+          </label>
+        </div>
+
+        <button type="button" id="qibla-calc-btn">Calculate from Coordinates</button>
+        <div id="qibla-status" class="status">Click 'Detect My Location' or select a city to start.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var KAABA_LAT = 21.422487;
+    var KAABA_LNG = 39.826206;
+    var dialEl = document.getElementById('qibla-dial');
+    var armEl = document.getElementById('qibla-arrow-arm');
+    var readoutEl = document.getElementById('qibla-readout');
+    var statusEl = document.getElementById('qibla-status');
+    var latInput = document.getElementById('qibla-lat');
+    var lngInput = document.getElementById('qibla-lng');
+    var citySelect = document.getElementById('qibla-city-select');
+    var gpsBtn = document.getElementById('qibla-gps-btn');
+    var motionBtn = document.getElementById('qibla-motion-btn');
+    var calcBtn = document.getElementById('qibla-calc-btn');
+    var qiblaBearing = null;
+    var currentHeading = 0;
+
+    function toRad(deg) { return (deg * Math.PI) / 180; }
+    function toDeg(rad) { return (rad * 180) / Math.PI; }
+
+    function calcQiblaAndDistance(lat, lng) {
+      var phi1 = toRad(lat);
+      var phi2 = toRad(KAABA_LAT);
+      var dLambda = toRad(KAABA_LNG - lng);
+      var y = Math.sin(dLambda) * Math.cos(phi2);
+      var x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLambda);
+      var bearing = (toDeg(Math.atan2(y, x)) + 360) % 360;
+      var R = 6371;
+      var dPhi = toRad(KAABA_LAT - lat);
+      var a = Math.sin(dPhi / 2) * Math.sin(dPhi / 2) +
+              Math.cos(phi1) * Math.cos(phi2) * Math.sin(dLambda / 2) * Math.sin(dLambda / 2);
+      var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return { bearing: bearing, distanceKm: Math.round(R * c) };
+    }
+
+    function renderCompass() {
+      if (qiblaBearing === null) return;
+      if (dialEl) dialEl.style.transform = 'rotate(' + (-currentHeading) + 'deg)';
+      if (armEl) armEl.style.transform = 'rotate(' + qiblaBearing + 'deg)';
+    }
+
+    function applyCoords(lat, lng, label) {
+      if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        if (statusEl) statusEl.textContent = 'Invalid coordinates.';
+        return;
+      }
+      if (latInput) latInput.value = lat.toFixed(4);
+      if (lngInput) lngInput.value = lng.toFixed(4);
+      var res = calcQiblaAndDistance(lat, lng);
+      qiblaBearing = res.bearing;
+      if (readoutEl) {
+        readoutEl.textContent = 'Qibla Angle: ' + qiblaBearing.toFixed(1) + '° | Distance: ' + res.distanceKm.toLocaleString() + ' km';
+      }
+      if (statusEl) {
+        statusEl.textContent = (label ? label + ' — ' : '') + 'Hold your phone flat to point the arrow toward Kaaba.';
+      }
+      renderCompass();
+    }
+
+    function handleOrientation(event) {
+      var heading = null;
+      if (typeof event.webkitCompassHeading === 'number' && !isNaN(event.webkitCompassHeading)) {
+        heading = event.webkitCompassHeading;
+      } else if (typeof event.alpha === 'number') {
+        heading = (360 - event.alpha) % 360;
+      }
+      if (heading !== null) {
+        currentHeading = heading;
+        renderCompass();
+      }
+    }
+
+    function enableMotionSensor() {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(function (state) {
+          if (state === 'granted') {
+            window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+            window.addEventListener('deviceorientation', handleOrientation, true);
+            if (statusEl) statusEl.textContent = 'Motion sensor enabled.';
+          } else {
+            if (statusEl) statusEl.textContent = 'Motion sensor permission denied.';
+          }
+        }).catch(function () {
+          if (statusEl) statusEl.textContent = 'Could not request motion sensor permission.';
+        });
+      } else if ('ondeviceorientationabsolute' in window) {
+        window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+        if (statusEl) statusEl.textContent = 'Orientation sensor active.';
+      } else if ('ondeviceorientation' in window) {
+        window.addEventListener('deviceorientation', handleOrientation, true);
+        if (statusEl) statusEl.textContent = 'Orientation sensor active.';
+      } else {
+        if (statusEl) statusEl.textContent = 'Compass sensor unavailable; showing static Qibla angle.';
+      }
+    }
+
+    if (gpsBtn) {
+      gpsBtn.addEventListener('click', function () {
+        if (!navigator.geolocation) {
+          if (statusEl) statusEl.textContent = 'Geolocation is not supported by your browser.';
+          return;
+        }
+        if (statusEl) statusEl.textContent = 'Detecting location...';
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          applyCoords(pos.coords.latitude, pos.coords.longitude, 'Current Location (GPS)');
+        }, function () {
+          if (statusEl) statusEl.textContent = 'Location unavailable; choose a city or enter coordinates.';
+        }, { enableHighAccuracy: true, timeout: 10000 });
+      });
+    }
+    if (motionBtn) motionBtn.addEventListener('click', enableMotionSensor);
+    if (citySelect) {
+      citySelect.addEventListener('change', function () {
+        if (!citySelect.value) return;
+        var p = citySelect.value.split(',');
+        applyCoords(parseFloat(p[0]), parseFloat(p[1]), citySelect.options[citySelect.selectedIndex].text);
+      });
+    }
+    if (calcBtn) {
+      calcBtn.addEventListener('click', function () {
+        applyCoords(parseFloat(latInput.value), parseFloat(lngInput.value), 'Custom Coordinates');
+      });
+    }
+
+    applyCoords(15.3694, 44.1910, "Default (Sana'a)");
+  })();
+  </script>
+<script src="../i18n.js"></script>
+
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Smart Qibla Compass runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Smart Qibla Compass?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Smart Qibla Compass free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="qr_generator.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">QR Code Generator</a>
+    <a href="quick_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Daily Budget Calculator</a>
+    <a href="regex_url_lab.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Regex & URL Parser Lab</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Smart Qibla Compass",
+    "description":  "Smart Qibla Compass runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/qibla.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

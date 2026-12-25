@@ -1,0 +1,483 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Color, Gradient & Contrast Studio</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-2: #182340;
+    --text: #eef2ff;
+    --muted: #9aa7c7;
+    --accent: #38bdf8;
+    --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top left, #1e1b4b, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  .container { max-width: 1140px; margin: 0 auto; padding: 22px 16px 46px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 1.38rem; }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  select, input[type="text"], input[type="number"], button {
+    font-family: inherit; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); padding: 9px 12px; font-size: 0.92rem;
+  }
+  input[type="color"] {
+    width: 48px; height: 40px; border: 1px solid var(--border); border-radius: 10px;
+    background: transparent; cursor: pointer; padding: 2px;
+  }
+  button { cursor: pointer; font-weight: 600; transition: transform 0.12s ease, opacity 0.15s ease; }
+  button:hover { opacity: 0.93; transform: translateY(-1px); }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 1.08rem; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; }
+  .swatch {
+    border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--panel-2);
+    cursor: pointer; transition: transform 0.15s ease;
+  }
+  .swatch:hover { transform: translateY(-2px); }
+  .swatch-color { height: 74px; }
+  .swatch-info { padding: 8px 10px; font-size: 0.84rem; display: flex; justify-content: space-between; font-family: monospace; }
+  .grad-preview {
+    height: 140px; border-radius: 14px; border: 1px solid var(--border); margin: 12px 0;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; text-shadow: 0 1px 6px rgba(0,0,0,0.45);
+  }
+  .contrast-box {
+    border-radius: 14px; padding: 18px; border: 1px solid var(--border); margin-top: 12px;
+  }
+  .badge {
+    display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+    background: rgba(56,189,248,0.16); color: var(--accent); margin-inline-end: 6px;
+  }
+  .badge.pass { background: rgba(34,197,94,0.2); color: #4ade80; }
+  .badge.fail { background: rgba(239,68,68,0.2); color: #f87171; }
+  pre {
+    background: #070b16; border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px;
+    font-size: 0.84rem; overflow-x: auto; color: #cbd5e1; margin: 8px 0 0;
+  }
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; border: 1px solid var(--accent); padding: 8px 16px;
+    border-radius: 999px; font-size: 0.88rem; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+</style>
+  <meta name="description" content="Use Color, Gradient &amp; Contrast Studio free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/color_contrast_studio.html" />
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1 id="t-title">Color, Gradient & Contrast Studio</h1>
+      <p class="subtitle" id="t-sub">Generate harmonious color palettes, CSS gradients, and WCAG contrast checks.</p>
+    </div>
+    <div class="row">
+      <select id="langSelect" aria-label="Language">
+        <option value="ar">Arabic (RTL)</option>
+        <option value="en">English (LTR)</option>
+        <option value="es">Español (LTR)</option>
+        <option value="fr">Français (LTR)</option>
+      </select>
+      <button class="btn-primary" id="btnRandom" type="button">Generate Random</button>
+    </div>
+  </header>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="row" style="justify-content:space-between;">
+      <h2 style="margin:0;" id="h-palette">Color Palette Generator</h2>
+      <div class="row">
+        <input type="color" id="baseColor" value="#2563eb" />
+        <input type="text" id="baseHex" value="#2563EB" maxlength="7" style="width:105px;font-family:monospace;" />
+        <select id="harmonySelect">
+          <option value="analogous">Analogous</option>
+          <option value="complementary">Complementary</option>
+          <option value="triadic">Triadic</option>
+          <option value="monochrome">Monochrome</option>
+        </select>
+        <button id="btnCopyCssVars" type="button">Copy CSS Variables</button>
+      </div>
+    </div>
+    <div class="swatches" id="swatchGrid"></div>
+    <pre id="cssVarsBox"></pre>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="h-grad">CSS Gradient Maker</h2>
+      <div class="row">
+        <input type="color" id="gColor1" value="#0ea5e9" />
+        <input type="color" id="gColor2" value="#6366f1" />
+        <input type="number" id="gAngle" min="0" max="360" value="135" style="width:86px;" />
+        <button class="btn-primary" id="btnCopyGrad" type="button">Copy CSS</button>
+      </div>
+      <div class="grad-preview" id="gradPreview">135deg Gradient Preview</div>
+      <pre id="gradCode"></pre>
+    </div>
+
+    <div class="card">
+      <h2 id="h-contrast">WCAG Contrast Checker</h2>
+      <div class="row">
+        <label id="l-fg" style="font-size:0.86rem;color:var(--muted);">Text Color</label>
+        <input type="color" id="fgColor" value="#ffffff" />
+        <label id="l-bg" style="font-size:0.86rem;color:var(--muted);">Background Color</label>
+        <input type="color" id="bgColor" value="#1e293b" />
+        <button id="btnSwapColors" type="button">Reverse</button>
+      </div>
+      <div class="contrast-box" id="contrastSample">
+        <div style="font-size:1.15rem;font-weight:700;margin-bottom:6px;" id="sampleHeading">Sample Headline</div>
+        <div style="font-size:0.92rem;" id="sampleBody">Sample text to test contrast readability across different screens.</div>
+      </div>
+      <div style="margin-top:12px;" id="contrastBadges"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const I18N = {
+    ar: {
+      dir: "rtl",
+      title: "Color, Gradient & Contrast Studio",
+      sub: "Generate harmonious color palettes, CSS gradients, and WCAG contrast checks.",
+      random: "Generate Random",
+      palette: "Color Palette Generator",
+      copyVars: "Copy CSS Variables",
+      grad: "CSS Gradient Maker",
+      copyCss: "Copy CSS",
+      contrast: "WCAG Contrast Checker",
+      fg: "Text Color",
+      bg: "Background Color",
+      swap: "Reverse",
+      copied: "Copied successfully"
+    },
+    en: {
+      dir: "ltr",
+      title: "Color, Gradient & Contrast Studio",
+      sub: "Generate harmonious color palettes, build CSS gradients, and test WCAG readability contrast.",
+      random: "Randomize",
+      palette: "Harmonious Color Palette Generator",
+      copyVars: "Copy CSS Variables",
+      grad: "CSS Gradient Builder",
+      copyCss: "Copy CSS",
+      contrast: "Text Contrast Checker (WCAG)",
+      fg: "Text Color",
+      bg: "Background",
+      swap: "Swap",
+      copied: "Copied to clipboard"
+    },
+    es: {
+      dir: "ltr",
+      title: "Estudio de Colores, Degradados y Contraste",
+      sub: "Genera paletas armoniosas, crea degradados CSS y verifica el contraste WCAG.",
+      random: "Aleatorio",
+      palette: "Generador de Paletas",
+      copyVars: "Copiar Variables CSS",
+      grad: "Creador de Degradados CSS",
+      copyCss: "Copiar CSS",
+      contrast: "Verificador de Contraste (WCAG)",
+      fg: "Texto",
+      bg: "Fondo",
+      swap: "Invertir",
+      copied: "Copiado"
+    },
+    fr: {
+      dir: "ltr",
+      title: "Studio Couleurs, Dégradés et Contraste",
+      sub: "Générez des palettes harmonieuses, créez des dégradés CSS et testez le contraste WCAG.",
+      random: "Aléatoire",
+      palette: "Générateur de Palettes",
+      copyVars: "Copier Variables CSS",
+      grad: "Créateur de Dégradés CSS",
+      copyCss: "Copier CSS",
+      contrast: "Vérificateur de Contraste (WCAG)",
+      fg: "Texte",
+      bg: "Arrière-plan",
+      swap: "Inverser",
+      copied: "Copié"
+    }
+  };
+
+  let lang = "en";
+  if (!I18N[lang]) lang = "ar";
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._id);
+    t._id = setTimeout(() => t.classList.remove("show"), 1600);
+  }
+
+  function hexToRgb(hex) {
+    const clean = hex.replace("#", "");
+    const n = parseInt(clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean, 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h = 0, s = 0, l = (max + min) / 2;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        case b: h = (r - g) / d + 4; break;
+      }
+      h *= 60;
+    }
+    return { h, s: s * 100, l: l * 100 };
+  }
+
+  function hslToHex(h, s, l) {
+    h = ((h % 360) + 360) % 360;
+    s = Math.max(0, Math.min(100, s)) / 100;
+    l = Math.max(0, Math.min(100, l)) / 100;
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    const m = l - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    const toHex = v => Math.round((v + m) * 255).toString(16).padStart(2, "0");
+    return ("#" + toHex(r) + toHex(g) + toHex(b)).toUpperCase();
+  }
+
+  function buildPalette(baseHex, mode) {
+    const { r, g, b } = hexToRgb(baseHex);
+    const { h, s, l } = rgbToHsl(r, g, b);
+    if (mode === "complementary") {
+      return [
+        hslToHex(h, s, Math.max(20, l - 14)),
+        baseHex.toUpperCase(),
+        hslToHex(h, Math.max(25, s - 15), Math.min(85, l + 16)),
+        hslToHex(h + 180, s, l),
+        hslToHex(h + 180, s, Math.max(22, l - 16))
+      ];
+    }
+    if (mode === "triadic") {
+      return [
+        baseHex.toUpperCase(),
+        hslToHex(h + 120, s, l),
+        hslToHex(h + 240, s, l),
+        hslToHex(h + 120, s, Math.min(84, l + 15)),
+        hslToHex(h + 240, s, Math.max(22, l - 14))
+      ];
+    }
+    if (mode === "monochrome") {
+      return [
+        hslToHex(h, s, 22),
+        hslToHex(h, s, 36),
+        baseHex.toUpperCase(),
+        hslToHex(h, Math.max(20, s - 10), 66),
+        hslToHex(h, Math.max(15, s - 18), 82)
+      ];
+    }
+    return [
+      hslToHex(h - 32, s, l),
+      hslToHex(h - 16, s, l),
+      baseHex.toUpperCase(),
+      hslToHex(h + 16, s, l),
+      hslToHex(h + 32, s, l)
+    ];
+  }
+
+  function luminance(hex) {
+    const { r, g, b } = hexToRgb(hex);
+    const a = [r, g, b].map(v => {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+  }
+
+  function contrastRatio(hex1, hex2) {
+    const l1 = luminance(hex1);
+    const l2 = luminance(hex2);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+
+  function applyLang() {
+    const d = I18N[lang] || I18N.ar;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = d.dir;
+    document.getElementById("langSelect").value = lang;
+    document.getElementById("t-title").textContent = d.title;
+    document.getElementById("t-sub").textContent = d.sub;
+    document.getElementById("btnRandom").textContent = d.random;
+    document.getElementById("h-palette").textContent = d.palette;
+    document.getElementById("btnCopyCssVars").textContent = d.copyVars;
+    document.getElementById("h-grad").textContent = d.grad;
+    document.getElementById("btnCopyGrad").textContent = d.copyCss;
+    document.getElementById("h-contrast").textContent = d.contrast;
+    document.getElementById("l-fg").textContent = d.fg;
+    document.getElementById("l-bg").textContent = d.bg;
+    document.getElementById("btnSwapColors").textContent = d.swap;
+  }
+
+  function renderPalette() {
+    const base = document.getElementById("baseColor").value;
+    const mode = document.getElementById("harmonySelect").value;
+    document.getElementById("baseHex").value = base.toUpperCase();
+    const colors = buildPalette(base, mode);
+    const grid = document.getElementById("swatchGrid");
+    grid.innerHTML = "";
+    colors.forEach((c, idx) => {
+      const box = document.createElement("div");
+      box.className = "swatch";
+      box.innerHTML = `<div class="swatch-color" style="background:${c};"></div><div class="swatch-info"><span>--c${idx + 1}</span><span>${c}</span></div>`;
+      box.addEventListener("click", () => {
+        navigator.clipboard?.writeText(c).catch(() => {});
+        showToast((I18N[lang] || I18N.ar).copied + ": " + c);
+      });
+      grid.appendChild(box);
+    });
+    const cssText = `:root {\n${colors.map((c, i) => `  --palette-${i + 1}: ${c};`).join("\n")}\n}`;
+    document.getElementById("cssVarsBox").textContent = cssText;
+  }
+
+  function renderGradient() {
+    const c1 = document.getElementById("gColor1").value.toUpperCase();
+    const c2 = document.getElementById("gColor2").value.toUpperCase();
+    const ang = Number(document.getElementById("gAngle").value) || 0;
+    const css = `background: linear-gradient(${ang}deg, ${c1}, ${c2});`;
+    const prev = document.getElementById("gradPreview");
+    prev.style.background = `linear-gradient(${ang}deg, ${c1}, ${c2})`;
+    prev.textContent = `${ang}° · ${c1} → ${c2}`;
+    document.getElementById("gradCode").textContent = css;
+  }
+
+  function renderContrast() {
+    const fg = document.getElementById("fgColor").value;
+    const bg = document.getElementById("bgColor").value;
+    const sample = document.getElementById("contrastSample");
+    sample.style.color = fg;
+    sample.style.background = bg;
+    const ratio = contrastRatio(fg, bg);
+    const rText = ratio.toFixed(2) + ":1";
+    const aaNormal = ratio >= 4.5;
+    const aaaNormal = ratio >= 7.0;
+    const aaLarge = ratio >= 3.0;
+    document.getElementById("contrastBadges").innerHTML =
+      `<span class="badge">Ratio: ${rText}</span>` +
+      `<span class="badge ${aaNormal ? "pass" : "fail"}">AA Normal ${aaNormal ? "PASS" : "FAIL"}</span>` +
+      `<span class="badge ${aaaNormal ? "pass" : "fail"}">AAA Normal ${aaaNormal ? "PASS" : "FAIL"}</span>` +
+      `<span class="badge ${aaLarge ? "pass" : "fail"}">AA Large ${aaLarge ? "PASS" : "FAIL"}</span>`;
+  }
+
+  document.getElementById("langSelect").addEventListener("change", e => { lang = e.target.value; applyLang(); });
+  document.getElementById("baseColor").addEventListener("input", renderPalette);
+  document.getElementById("harmonySelect").addEventListener("change", renderPalette);
+  document.getElementById("baseHex").addEventListener("input", e => {
+    const v = e.target.value.trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+      document.getElementById("baseColor").value = v;
+      renderPalette();
+    }
+  });
+  document.getElementById("btnCopyCssVars").addEventListener("click", () => {
+    navigator.clipboard?.writeText(document.getElementById("cssVarsBox").textContent).catch(() => {});
+    showToast((I18N[lang] || I18N.ar).copied);
+  });
+
+  ["gColor1", "gColor2", "gAngle"].forEach(id => document.getElementById(id).addEventListener("input", renderGradient));
+  document.getElementById("btnCopyGrad").addEventListener("click", () => {
+    navigator.clipboard?.writeText(document.getElementById("gradCode").textContent).catch(() => {});
+    showToast((I18N[lang] || I18N.ar).copied);
+  });
+
+  ["fgColor", "bgColor"].forEach(id => document.getElementById(id).addEventListener("input", renderContrast));
+  document.getElementById("btnSwapColors").addEventListener("click", () => {
+    const fg = document.getElementById("fgColor");
+    const bg = document.getElementById("bgColor");
+    const tmp = fg.value; fg.value = bg.value; bg.value = tmp;
+    renderContrast();
+  });
+
+  document.getElementById("btnRandom").addEventListener("click", () => {
+    const randHex = () => "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
+    document.getElementById("baseColor").value = randHex();
+    document.getElementById("gColor1").value = randHex();
+    document.getElementById("gColor2").value = randHex();
+    renderPalette();
+    renderGradient();
+  });
+
+  applyLang();
+  renderPalette();
+  renderGradient();
+  renderContrast();
+})();
+</script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Color, Gradient & Contrast Studio runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Color, Gradient & Contrast Studio?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Color, Gradient & Contrast Studio free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="contract_agreement_builder.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Contract & Agreement Builder</a>
+    <a href="ecommerce_profit_hub.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">E-Commerce Pricing & Profit Hub</a>
+    <a href="faceless_video_planner.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Faceless Video Planner</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Color, Gradient \u0026 Contrast Studio",
+    "description":  "Color, Gradient \u0026 Contrast Studio runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/color_contrast_studio.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

@@ -1,0 +1,188 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Budget Calculator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.22), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(6, 182, 212, 0.18), transparent 45%),
+                  #070b14;
+      color: #f8fafc;
+      padding: 28px 18px;
+      display: grid;
+      place-items: center;
+    }
+    .panel {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(17, 25, 46, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 22px;
+      padding: 26px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .back {
+      display: inline-block;
+      color: #67e8f9;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 6px; font-size: 23px; font-weight: 800; }
+    .sub { margin: 0 0 20px; color: #94a3b8; font-size: 13px; }
+    label { display: block; margin-top: 14px; font-size: 13px; color: #cbd5e1; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      margin-top: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(7, 11, 20, 0.78);
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+    }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 13px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.2s;
+    }
+    button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .result {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      line-height: 1.85;
+      font-size: 15px;
+    }
+    .bar-wrap {
+      margin-top: 12px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      overflow: hidden;
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22d3ee, #818cf8);
+      transition: width 0.35s ease;
+    }
+  </style>
+  <meta name="description" content="Use Daily Budget Calculator free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/quick_calc.html" />
+</head>
+<body>
+  <div class="panel">
+    <a class="back" href="../index.html">← Back to Hub</a>
+    <h1>Daily Budget Calculator</h1>
+    <p class="sub">Instant remaining balance & daily allowance calculation</p>
+
+    <label>Budget or Available Amount</label>
+    <input id="budget" type="number" step="any" placeholder="e.g. 10000" />
+
+    <label>Spent So Far</label>
+    <input id="spent" type="number" step="any" placeholder="e.g. 2500" />
+
+    <label>Days Remaining</label>
+    <input id="days" type="number" value="1" min="1" step="1" />
+
+    <button type="button" onclick="calc()">Calculate Result</button>
+
+    <div class="result" id="out">
+      Enter your data and click Calculate.
+      <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+    </div>
+  </div>
+
+  <script>
+    function calc() {
+      const budget = parseFloat(document.getElementById("budget").value) || 0;
+      const spent = parseFloat(document.getElementById("spent").value) || 0;
+      const days = Math.max(1, parseInt(document.getElementById("days").value, 10) || 1);
+      const rem = budget - spent;
+      const perDay = rem / days;
+      const pct = budget > 0 ? Math.min(100, Math.max(0, (spent / budget) * 100)) : 0;
+
+      document.getElementById("out").innerHTML =
+        `Remaining: <strong>${rem.toFixed(2)}</strong><br>` +
+        `Daily Allowance (${days} days): <strong>${perDay.toFixed(2)}</strong><br>` +
+        `Budget Spent: <strong>${pct.toFixed(1)}%</strong>` +
+        `<div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div>`;
+    }
+  </script>
+<script src="../i18n.js"></script>
+
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Daily Budget Calculator runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Daily Budget Calculator?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Daily Budget Calculator free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="regex_url_lab.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Regex & URL Parser Lab</a>
+    <a href="resume_templates_system.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Resume & Templates System</a>
+    <a href="social_card_designer.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Social Card & Thumbnail Studio</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Daily Budget Calculator",
+    "description":  "Daily Budget Calculator runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/quick_calc.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+
+

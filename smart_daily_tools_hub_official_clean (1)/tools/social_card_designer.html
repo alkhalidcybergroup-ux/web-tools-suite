@@ -1,0 +1,356 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Social Card & Thumbnail Studio</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-2: #182340;
+    --text: #eef2ff;
+    --muted: #9aa7c7;
+    --accent: #38bdf8;
+    --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top left, #1e1b4b, var(--bg) 56%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  .container { max-width: 1160px; margin: 0 auto; padding: 22px 16px 46px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 1.38rem; }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  select, input, textarea, button {
+    font-family: inherit; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); padding: 9px 12px; font-size: 0.92rem;
+  }
+  input[type="color"] { width: 46px; height: 38px; padding: 2px; cursor: pointer; background: transparent; }
+  button { cursor: pointer; font-weight: 600; transition: transform 0.12s ease, opacity 0.15s ease; }
+  button:hover { opacity: 0.93; transform: translateY(-1px); }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; }
+  .btn-success { background: #16a34a; border: none; color: #fff; }
+  .grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 16px; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 1.08rem; }
+  label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+  .field { margin-bottom: 12px; }
+  canvas {
+    width: 100%; max-width: 100%; height: auto; border-radius: 12px;
+    border: 1px solid var(--border); display: block; background: #080d1a;
+  }
+</style>
+  <meta name="description" content="Use Social Card &amp; Thumbnail Studio free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/social_card_designer.html" />
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1 id="t-title">Social Card & Thumbnail Studio</h1>
+      <p class="subtitle" id="t-sub">Design social posts and thumbnails in preset sizes and export PNGs.</p>
+    </div>
+    <div class="row">
+      <select id="langSelect" aria-label="Language">
+        <option value="ar">Arabic (RTL)</option>
+        <option value="en">English (LTR)</option>
+        <option value="es">Español (LTR)</option>
+        <option value="fr">Français (LTR)</option>
+      </select>
+      <button class="btn-success" id="btnDownload" type="button">Download PNG</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="h-design">Design Settings</h2>
+      <div class="field">
+        <label id="l-size" for="sizePreset">Preset Size</label>
+        <select id="sizePreset" style="width:100%;">
+          <option value="1200x630">1200 × 630 (OG / Link Card)</option>
+          <option value="1280x720">1280 × 720 (Video Thumbnail)</option>
+          <option value="1080x1080">1080 × 1080 (Square Post)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="l-badge" for="badgeText">Top Badge</label>
+        <input type="text" id="badgeText" style="width:100%;" value="NEW RELEASE" />
+      </div>
+      <div class="field">
+        <label id="l-headline" for="headlineText">Main Title</label>
+        <input type="text" id="headlineText" style="width:100%;" value="Fast, Practical Browser Tools" />
+      </div>
+      <div class="field">
+        <label id="l-sub" for="subText">Subtitle Text</label>
+        <textarea id="subText" rows="3" style="width:100%;">Instant mobile and desktop experience with zero setup.</textarea>
+      </div>
+      <div class="row">
+        <div>
+          <label id="l-c1" for="c1">Start Color</label>
+          <input type="color" id="c1" value="#1d4ed8" />
+        </div>
+        <div>
+          <label id="l-c2" for="c2">End Color</label>
+          <input type="color" id="c2" value="#0f172a" />
+        </div>
+        <div style="align-self:flex-end;">
+          <button class="btn-primary" id="btnRandom" type="button">Random Colors</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="h-preview">Live Card Preview</h2>
+      <canvas id="cardCanvas" width="1200" height="630"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const I18N = {
+    ar: {
+      dir: "rtl",
+      title: "Social Card & Thumbnail Studio",
+      sub: "Design social posts and thumbnails in preset sizes and export PNGs.",
+      download: "Download PNG",
+      design: "Design Settings",
+      size: "Preset Size",
+      badge: "Top Badge",
+      headline: "Main Title",
+      subLabel: "Subtitle Text",
+      c1: "Start Color",
+      c2: "End Color",
+      random: "Random Colors",
+      preview: "Live Card Preview"
+    },
+    en: {
+      dir: "ltr",
+      title: "Social Card & Thumbnail Studio",
+      sub: "Design social cards and thumbnails in preset sizes and export PNG instantly.",
+      download: "Download PNG",
+      design: "Card Settings",
+      size: "Size Preset",
+      badge: "Top Badge",
+      headline: "Main Headline",
+      subLabel: "Subtitle",
+      c1: "Start Color",
+      c2: "End Color",
+      random: "Random Colors",
+      preview: "Live Card Preview"
+    },
+    es: {
+      dir: "ltr",
+      title: "Estudio de Tarjetas y Miniaturas Sociales",
+      sub: "Diseña tarjetas sociales y miniaturas en tamaños listos y descarga PNG.",
+      download: "Descargar PNG",
+      design: "Ajustes de Diseño",
+      size: "Tamaño",
+      badge: "Etiqueta",
+      headline: "Título Principal",
+      subLabel: "Subtítulo",
+      c1: "Color Inicial",
+      c2: "Color Final",
+      random: "Colores Aleatorios",
+      preview: "Vista Previa"
+    },
+    fr: {
+      dir: "ltr",
+      title: "Studio Cartes Réseaux & Miniatures",
+      sub: "Créez des cartes visuelles et miniatures aux formats standards et exportez en PNG.",
+      download: "Télécharger PNG",
+      design: "Paramètres Visuels",
+      size: "Format",
+      badge: "Badge",
+      headline: "Titre Principal",
+      subLabel: "Sous-titre",
+      c1: "Couleur Début",
+      c2: "Couleur Fin",
+      random: "Couleurs Aléatoires",
+      preview: "Aperçu en Direct"
+    }
+  };
+
+  let lang = "en";
+  if (!I18N[lang]) lang = "ar";
+
+  function applyLang() {
+    const d = I18N[lang] || I18N.ar;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = d.dir;
+    document.getElementById("langSelect").value = lang;
+    document.getElementById("t-title").textContent = d.title;
+    document.getElementById("t-sub").textContent = d.sub;
+    document.getElementById("btnDownload").textContent = d.download;
+    document.getElementById("h-design").textContent = d.design;
+    document.getElementById("l-size").textContent = d.size;
+    document.getElementById("l-badge").textContent = d.badge;
+    document.getElementById("l-headline").textContent = d.headline;
+    document.getElementById("l-sub").textContent = d.subLabel;
+    document.getElementById("l-c1").textContent = d.c1;
+    document.getElementById("l-c2").textContent = d.c2;
+    document.getElementById("btnRandom").textContent = d.random;
+    document.getElementById("h-preview").textContent = d.preview;
+  }
+
+  function wrapLines(ctx, text, maxWidth) {
+    const words = text.split(/\s+/).filter(Boolean);
+    const lines = [];
+    let cur = "";
+    for (const w of words) {
+      const test = cur ? cur + " " + w : w;
+      if (ctx.measureText(test).width > maxWidth && cur) {
+        lines.push(cur);
+        cur = w;
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function renderCard() {
+    const [w, h] = document.getElementById("sizePreset").value.split("x").map(Number);
+    const canvas = document.getElementById("cardCanvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+
+    const c1 = document.getElementById("c1").value;
+    const c2 = document.getElementById("c2").value;
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, c1);
+    grad.addColorStop(1, c2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.18)";
+    ctx.lineWidth = Math.max(2, Math.round(w / 300));
+    const pad = Math.round(w * 0.06);
+    ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+
+    const isRtl = document.documentElement.dir === "rtl";
+    const xPos = isRtl ? w - pad * 1.65 : pad * 1.65;
+    ctx.textAlign = isRtl ? "right" : "left";
+
+    const badge = document.getElementById("badgeText").value.trim();
+    const headline = document.getElementById("headlineText").value.trim();
+    const sub = document.getElementById("subText").value.trim();
+    const maxW = w - pad * 3.3;
+
+    let y = pad * 2.3;
+    if (badge) {
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      const bw = Math.min(maxW, Math.max(120, ctx.measureText(badge).width + 36));
+      const bx = isRtl ? xPos - bw : xPos;
+      ctx.fillRect(bx, y - 26, bw, 36);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `bold ${Math.round(w * 0.017)}px system-ui, sans-serif`;
+      ctx.fillText(badge, xPos - (isRtl ? 18 : -18), y - 2);
+      y += Math.round(h * 0.11);
+    }
+
+    ctx.fillStyle = "#ffffff";
+    const hSize = Math.round(w * 0.045);
+    ctx.font = `bold ${hSize}px system-ui, sans-serif`;
+    const hLines = wrapLines(ctx, headline || "Headline", maxW);
+    hLines.slice(0, 3).forEach(line => {
+      ctx.fillText(line, xPos, y);
+      y += hSize * 1.24;
+    });
+
+    if (sub) {
+      y += Math.round(h * 0.02);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      const sSize = Math.round(w * 0.025);
+      ctx.font = `${sSize}px system-ui, sans-serif`;
+      const sLines = wrapLines(ctx, sub, maxW);
+      sLines.slice(0, 3).forEach(line => {
+        ctx.fillText(line, xPos, y);
+        y += sSize * 1.35;
+      });
+    }
+  }
+
+  document.getElementById("langSelect").addEventListener("change", e => { lang = e.target.value; applyLang(); renderCard(); });
+  ["sizePreset", "badgeText", "headlineText", "subText", "c1", "c2"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderCard);
+    document.getElementById(id).addEventListener("change", renderCard);
+  });
+  document.getElementById("btnRandom").addEventListener("click", () => {
+    const r = () => "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
+    document.getElementById("c1").value = r();
+    document.getElementById("c2").value = r();
+    renderCard();
+  });
+  document.getElementById("btnDownload").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = document.getElementById("cardCanvas").toDataURL("image/png");
+    a.download = "social_card.png";
+    a.click();
+  });
+
+  applyLang();
+  renderCard();
+})();
+</script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Social Card & Thumbnail Studio runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Social Card & Thumbnail Studio?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Social Card & Thumbnail Studio free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="text_diff_comparator.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Text & Code Diff Studio</a>
+    <a href="unit_converter.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Universal Unit Converter</a>
+    <a href="universal_kit_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Universal Kit Studio</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Social Card \u0026 Thumbnail Studio",
+    "description":  "Social Card \u0026 Thumbnail Studio runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/social_card_designer.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

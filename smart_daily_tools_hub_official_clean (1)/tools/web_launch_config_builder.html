@@ -1,0 +1,336 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>Web Launch Config Builder</title>
+  <meta name="description" content="Local tool to generate robots.txt, sitemap.xml, and HTML meta tags with a pre-launch readiness checklist." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/web_launch_config_builder.html" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(17, 25, 46, 0.88);
+      --border: rgba(148, 163, 184, 0.18);
+      --accent: #6366f1;
+      --accent2: #06b6d4;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(99,102,241,0.18), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(6,182,212,0.15), transparent 40%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 18px 60px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(17, 25, 46, 0.92);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: #818cf8; }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: 0; color: #fff; }
+    .hero, .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3.6vw, 32px);
+      background: linear-gradient(90deg, #fff, #a5b4fc, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(6, 182, 212, 0.14);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      color: #fff;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea.code { font-family: Consolas, Monaco, monospace; direction: ltr; text-align: left; min-height: 190px; }
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 12px 0; }
+    .chk-item {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(7, 11, 20, 0.72); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; font-size: 13px; cursor: pointer;
+    }
+    .chk-item input { width: auto; margin: 0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid #38bdf8; color: #f8fafc;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; display: none; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="btn" href="../index.html">← Back to Main Hub</a>
+      <span class="badge">100% Local • Web Launch Config Builder</span>
+    </div>
+
+    <section class="hero">
+      <h1>Web Launch Config Builder</h1>
+      <p class="sub">Generate core site config files and run pre-launch checks before publishing.</p>
+    </section>
+
+    <section class="panel">
+      <div class="grid-2">
+        <div>
+          <label for="siteUrl">Primary Site URL (HTTPS)</label>
+          <input id="siteUrl" type="text" value="https://example.com" oninput="generateAll()" />
+        </div>
+        <div>
+          <label for="siteTitle">Short Site Title</label>
+          <input id="siteTitle" type="text" value="Smart Daily Tools Hub" oninput="generateAll()" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="routesInput">Page / Tool Routes (one per line)</label>
+          <textarea id="routesInput" rows="3" oninput="generateAll()">/
+/tools/index.html
+/contact.html</textarea>
+        </div>
+        <div>
+          <label for="policyMode">Crawling & Indexing Policy</label>
+          <select id="policyMode" onchange="generateAll()">
+            <option value="index" selected>Allow Full Indexing (Allow All + Sitemap)</option>
+            <option value="no_admin">Index site & disallow admin/test paths</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn primary" type="button" onclick="generateAll()">Refresh Generated Files</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="grid-2">
+        <div>
+          <label for="robotsOut">robots.txt File</label>
+          <textarea id="robotsOut" class="code" readonly></textarea>
+          <div class="toolbar">
+            <button class="btn" type="button" onclick="copyBox('robotsOut')">Copy robots.txt</button>
+            <button class="btn" type="button" onclick="dlBox('robotsOut', 'robots.txt')">Download robots.txt</button>
+          </div>
+        </div>
+        <div>
+          <label for="sitemapOut">sitemap.xml File</label>
+          <textarea id="sitemapOut" class="code" readonly></textarea>
+          <div class="toolbar">
+            <button class="btn" type="button" onclick="copyBox('sitemapOut')">Copy sitemap.xml</button>
+            <button class="btn" type="button" onclick="dlBox('sitemapOut', 'sitemap.xml')">Download sitemap.xml</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <label for="metaOut">Core HTML Meta Tags</label>
+        <textarea id="metaOut" class="code" style="min-height:110px;" readonly></textarea>
+        <div class="toolbar">
+          <button class="btn" type="button" onclick="copyBox('metaOut')">Copy Meta Tags</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="topbar" style="margin-bottom:6px;">
+        <strong>Pre-Launch Readiness Checklist</strong>
+        <span id="readinessScore" class="badge">Readiness: 0%</span>
+      </div>
+      <div class="checks" id="checksBox"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const CHECKS = [
+      "Enable HTTPS and verify zero mixed-content warnings",
+      "Clear 404 error page for missing routes",
+      "Test mobile responsiveness with zero horizontal overflow",
+      "Compress images and assets to speed up loading",
+      "Upload robots.txt & sitemap.xml and verify accessibility"
+    ];
+
+    function notify(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._wlt);
+      window._wlt = setTimeout(() => { t.style.display = "none"; }, 2100);
+    }
+
+    function normalizeBase(u) {
+      let s = (u || "https://example.com").trim().replace(/\/+$/, "");
+      if (!/^https?:\/\//i.test(s)) s = "https://" + s;
+      return s;
+    }
+
+    function escapeXml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function generateAll() {
+      const base = normalizeBase(document.getElementById("siteUrl").value);
+      const title = (document.getElementById("siteTitle").value || "Web Platform").trim();
+      const mode = document.getElementById("policyMode").value;
+      const rawRoutes = (document.getElementById("routesInput").value || "/")
+        .split(/\r?\n/)
+        .map(r => r.trim())
+        .filter(Boolean);
+
+      const routes = rawRoutes.length ? rawRoutes : ["/"];
+      const disallowLine = mode === "no_admin" ? "Disallow: /admin/\nDisallow: /test/" : "Disallow:";
+
+      document.getElementById("robotsOut").value =
+`User-agent: *
+${disallowLine}
+
+Sitemap: ${base}/sitemap.xml`;
+
+      const locs = routes.map(r => {
+        const path = r.startsWith("/") ? r : "/" + r;
+        return `  <url><loc>${escapeXml(base + path)}</loc></url>`;
+      }).join("\n");
+
+      document.getElementById("sitemapOut").value =
+`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${locs}
+</urlset>`;
+
+      document.getElementById("metaOut").value =
+`<title>${escapeXml(title)}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="${escapeXml(base)}/" />`;
+    }
+
+    function renderChecks() {
+      const box = document.getElementById("checksBox");
+      box.innerHTML = CHECKS.map((txt, idx) => `
+        <label class="chk-item">
+          <input type="checkbox" id="chk_${idx}" onchange="updateScore()" />
+          <span>${txt}</span>
+        </label>
+      `).join("");
+      updateScore();
+    }
+
+    function updateScore() {
+      const done = CHECKS.filter((_, i) => document.getElementById("chk_" + i)?.checked).length;
+      const pct = Math.round((done / CHECKS.length) * 100);
+      document.getElementById("readinessScore").textContent = `Readiness: ${pct}% (${done}/${CHECKS.length})`;
+    }
+
+    function copyBox(id) {
+      const el = document.getElementById(id);
+      navigator.clipboard.writeText(el.value || "");
+      notify("Copied to clipboard");
+    }
+
+    function dlBox(id, filename) {
+      const val = document.getElementById(id).value || "";
+      const blob = new Blob(["\uFEFF" + val], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    renderChecks();
+    generateAll();
+  </script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Prepare website launch configs, robots.txt, sitemap.xml, and pre-launch checklists locally.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Why use Web Launch Config Builder before publishing?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Streamlines setup and reduces common deployment mistakes when launching a site.</p>
+  </details>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Does it work without installing extra software?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, it runs 100% in the browser to generate, copy, and export configs instantly.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="website_cost_estimator.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Website Cost Estimator</a>
+    <a href="incident_bug_tracker_log.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Bug & Incident Tracker Log</a>
+    <a href="landing_page_builder.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Landing Page Builder</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/web_launch_config_builder.html",
+    "@type":  "WebApplication",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "name": "Web Launch Config Builder",
+    "description":  "Prepare website launch configs, robots.txt, sitemap.xml, and pre-launch checklists locally.",
+    "@context":  "https://schema.org",
+    "isAccessibleForFree":  true
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+
+
+

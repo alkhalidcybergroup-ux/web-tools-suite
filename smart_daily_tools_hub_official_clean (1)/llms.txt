@@ -1,0 +1,10 @@
+# Smart Daily Tools Hub
+URL: https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/
+
+Smart Daily Tools Hub is a fast, privacy-first Progressive Web App (PWA) offering 39+ free browser-based utilities and productivity systems that run locally in the browser with zero sign-up.
+
+## Core Categories
+- Finance & Business: Daily Budget Calculator, Pricing & Margin Hub, Invoice Generator, Personal Finance & Budget Planner, Website Cost Estimator, Project & Service Launch Kit, Contract Builder.
+- Design & Media: Universal Kit Studio, Color & Contrast Studio, Chart & Graph Studio, Social Card Studio, Voice & Waveform, Image & PDF Suite, Image Text Translator (OCR), Media & PDF Studio, AI Product Image Studio, Video Subtitle Studio, Faceless Video Planner, Landing Page Builder.
+- Developer & Web Tools: JSON & API Tester, JSON & Base64 Formatter, Regex & URL Lab, Text Diff Comparator, Web Launch Config Builder, Bug & Incident Log, AI Token Cost Tracker, UTM Smart Builder.
+- Productivity & Utilities: Internet Speed & Signal Strength, Smart Qibla Finder, Pro QR Code Generator, Password Generator & Checker, Word & Character Counter, Universal Unit Converter, Wi-Fi Voucher Generator, Productivity & Time Manager, Resume & Templates Hub, Everyday Quick Calc, Fraction & Ratio Calc, Points & Stats Calc, Policy & Terms Generator.

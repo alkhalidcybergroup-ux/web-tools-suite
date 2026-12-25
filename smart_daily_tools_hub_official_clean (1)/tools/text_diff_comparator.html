@@ -1,0 +1,324 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Text & Code Diff Studio</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-2: #182340;
+    --text: #eef2ff;
+    --muted: #9aa7c7;
+    --accent: #38bdf8;
+    --add-bg: rgba(34, 197, 94, 0.16);
+    --add-fg: #4ade80;
+    --del-bg: rgba(239, 68, 68, 0.16);
+    --del-fg: #f87171;
+    --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #132347, var(--bg) 56%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  .container { max-width: 1180px; margin: 0 auto; padding: 22px 16px 46px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 1.38rem; }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  select, textarea, button {
+    font-family: inherit; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); padding: 9px 12px; font-size: 0.92rem;
+  }
+  button { cursor: pointer; font-weight: 600; transition: transform 0.12s ease, opacity 0.15s ease; }
+  button:hover { opacity: 0.93; transform: translateY(-1px); }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .card h2 { margin: 0 0 10px; font-size: 1.06rem; }
+  textarea { width: 100%; font-family: monospace; min-height: 170px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; font-size: 0.85rem; }
+  .pill { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2); }
+  .pill.add { color: var(--add-fg); border-color: rgba(74,222,128,0.35); }
+  .pill.del { color: var(--del-fg); border-color: rgba(248,113,113,0.35); }
+  .diff-out {
+    background: #080d1a; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    font-family: monospace; font-size: 0.86rem; max-height: 360px; overflow: auto;
+  }
+  .line { padding: 3px 8px; border-radius: 6px; margin-bottom: 2px; white-space: pre-wrap; word-break: break-word; }
+  .line.add { background: var(--add-bg); color: var(--add-fg); }
+  .line.del { background: var(--del-bg); color: var(--del-fg); }
+  .line.eq { color: #cbd5e1; }
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; border: 1px solid var(--accent); padding: 8px 16px;
+    border-radius: 999px; font-size: 0.88rem; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+</style>
+  <meta name="description" content="Use Text &amp; Code Diff Studio free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/text_diff_comparator.html" />
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1 id="t-title">Text & Code Diff Studio</h1>
+      <p class="subtitle" id="t-sub">Compare two text or code snippets line by line to spot additions and deletions.</p>
+    </div>
+    <div class="row">
+      <select id="langSelect" aria-label="Language">
+        <option value="ar">Arabic (RTL)</option>
+        <option value="en">English (LTR)</option>
+        <option value="es">Español (LTR)</option>
+        <option value="fr">Français (LTR)</option>
+      </select>
+      <button class="btn-primary" id="btnCompare" type="button">Compare Now</button>
+      <button id="btnCopyReport" type="button">Copy Report</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="h-left">Original Text</h2>
+      <textarea id="leftText">const version = 1;
+const status = "draft";
+const port = 8080;</textarea>
+    </div>
+    <div class="card">
+      <h2 id="h-right">Modified Text</h2>
+      <textarea id="rightText">const version = 2;
+const status = "ready";
+const port = 8080;
+const fastMode = true;</textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="h-result">Comparison Result</h2>
+    <div class="stats" id="statsBar"></div>
+    <div class="diff-out" id="diffOut"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const I18N = {
+    ar: {
+      dir: "rtl",
+      title: "Text & Code Diff Studio",
+      sub: "Compare two text or code snippets line by line to spot additions and deletions.",
+      compare: "Compare Now",
+      copy: "Copy Report",
+      left: "Original Text",
+      right: "Modified Text",
+      result: "Comparison Result",
+      added: "Additions",
+      removed: "Deletions",
+      same: "Match",
+      copied: "Report copied"
+    },
+    en: {
+      dir: "ltr",
+      title: "Text & Code Diff Comparator Studio",
+      sub: "Compare two texts or code versions line by line and spot additions or removals.",
+      compare: "Compare Now",
+      copy: "Copy Diff",
+      left: "Original Text",
+      right: "Modified Text",
+      result: "Comparison Output",
+      added: "Added",
+      removed: "Removed",
+      same: "Unchanged",
+      copied: "Diff report copied"
+    },
+    es: {
+      dir: "ltr",
+      title: "Comparador de Textos y Diferencias",
+      sub: "Compara dos textos o versiones de código línea por línea al instante.",
+      compare: "Comparar",
+      copy: "Copiar",
+      left: "Texto Original",
+      right: "Texto Modificado",
+      result: "Resultado",
+      added: "Añadidos",
+      removed: "Eliminados",
+      same: "Iguales",
+      copied: "Copiado"
+    },
+    fr: {
+      dir: "ltr",
+      title: "Comparateur de Textes et Différences",
+      sub: "Comparez deux textes ou versions de code ligne par ligne en un clic.",
+      compare: "Comparer",
+      copy: "Copier",
+      left: "Texte Original",
+      right: "Texte Modifié",
+      result: "Résultat",
+      added: "Ajoutés",
+      removed: "Supprimés",
+      same: "Identiques",
+      copied: "Copié"
+    }
+  };
+
+  let lang = "en";
+  if (!I18N[lang]) lang = "ar";
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._id);
+    t._id = setTimeout(() => t.classList.remove("show"), 1600);
+  }
+
+  function computeDiff(aLines, bLines) {
+    const n = aLines.length, m = bLines.length;
+    const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = m - 1; j >= 0; j--) {
+        dp[i][j] = aLines[i] === bLines[j] ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    const ops = [];
+    let i = 0, j = 0;
+    while (i < n && j < m) {
+      if (aLines[i] === bLines[j]) {
+        ops.push({ type: "eq", text: aLines[i] });
+        i++; j++;
+      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+        ops.push({ type: "del", text: aLines[i] });
+        i++;
+      } else {
+        ops.push({ type: "add", text: bLines[j] });
+        j++;
+      }
+    }
+    while (i < n) { ops.push({ type: "del", text: aLines[i++] }); }
+    while (j < m) { ops.push({ type: "add", text: bLines[j++] }); }
+    return ops;
+  }
+
+  function runDiff() {
+    const d = I18N[lang] || I18N.ar;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = d.dir;
+    document.getElementById("langSelect").value = lang;
+    document.getElementById("t-title").textContent = d.title;
+    document.getElementById("t-sub").textContent = d.sub;
+    document.getElementById("btnCompare").textContent = d.compare;
+    document.getElementById("btnCopyReport").textContent = d.copy;
+    document.getElementById("h-left").textContent = d.left;
+    document.getElementById("h-right").textContent = d.right;
+    document.getElementById("h-result").textContent = d.result;
+
+    const a = document.getElementById("leftText").value.split(/\r?\n/);
+    const b = document.getElementById("rightText").value.split(/\r?\n/);
+    const ops = computeDiff(a, b);
+
+    let addCount = 0, delCount = 0, eqCount = 0;
+    const outEl = document.getElementById("diffOut");
+    outEl.innerHTML = "";
+    const reportLines = [];
+
+    ops.forEach(op => {
+      const div = document.createElement("div");
+      if (op.type === "add") {
+        addCount++;
+        div.className = "line add";
+        div.textContent = "+ " + op.text;
+        reportLines.push("+ " + op.text);
+      } else if (op.type === "del") {
+        delCount++;
+        div.className = "line del";
+        div.textContent = "- " + op.text;
+        reportLines.push("- " + op.text);
+      } else {
+        eqCount++;
+        div.className = "line eq";
+        div.textContent = "  " + op.text;
+        reportLines.push("  " + op.text);
+      }
+      outEl.appendChild(div);
+    });
+
+    document.getElementById("statsBar").innerHTML =
+      `<span class="pill add">${d.added}: ${addCount}</span>` +
+      `<span class="pill del">${d.removed}: ${delCount}</span>` +
+      `<span class="pill">${d.same}: ${eqCount}</span>`;
+    outEl.dataset.report = reportLines.join("\n");
+  }
+
+  document.getElementById("langSelect").addEventListener("change", e => { lang = e.target.value; runDiff(); });
+  document.getElementById("btnCompare").addEventListener("click", runDiff);
+  document.getElementById("leftText").addEventListener("input", runDiff);
+  document.getElementById("rightText").addEventListener("input", runDiff);
+  document.getElementById("btnCopyReport").addEventListener("click", () => {
+    const rep = document.getElementById("diffOut").dataset.report || "";
+    navigator.clipboard?.writeText(rep).catch(() => {});
+    showToast((I18N[lang] || I18N.ar).copied);
+  });
+
+  runDiff();
+})();
+</script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Text & Code Diff Studio runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Text & Code Diff Studio?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Text & Code Diff Studio free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="unit_converter.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Universal Unit Converter</a>
+    <a href="universal_kit_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Universal Kit Studio</a>
+    <a href="us_everyday_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">US Everyday Tip, Sales Tax & Paycheck Calculator</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Text \u0026 Code Diff Studio",
+    "description":  "Text \u0026 Code Diff Studio runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/text_diff_comparator.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

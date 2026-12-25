@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/sitemap.xml

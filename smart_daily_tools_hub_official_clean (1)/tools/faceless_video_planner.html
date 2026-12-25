@@ -1,0 +1,359 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>Faceless Video Planner</title>
+  <meta name="description" content="Free local tool to plan faceless YouTube & Shorts videos with scene breakdowns, voiceover scripts, B-roll prompts, and SEO titles." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/faceless_video_planner.html" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(17, 25, 46, 0.84);
+      --border: rgba(148, 163, 184, 0.18);
+      --accent: #6366f1;
+      --accent2: #06b6d4;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(99,102,241,0.18), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(6,182,212,0.15), transparent 40%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 24px 18px 60px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(17, 25, 46, 0.9);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: #818cf8; }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: 0; color: #fff; }
+    .hero, .panel, .scene-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3.6vw, 32px);
+      background: linear-gradient(90deg, #fff, #a5b4fc, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #67e8f9; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(6, 182, 212, 0.14);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+    .scene-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .scene-title { font-weight: 700; font-size: 16px; color: #e2e8f0; }
+    .box-label { font-size: 12px; color: #a5b4fc; font-weight: 700; margin: 10px 0 4px; }
+    .mono {
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid #38bdf8; color: #f8fafc;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; display: none; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="btn" href="../index.html">← Back to Main Hub</a>
+      <span class="badge">100% Local • Faceless Video Studio</span>
+    </div>
+
+    <section class="hero">
+      <h1>Faceless Video Script Planner</h1>
+      <p class="sub">Turn any idea or keyword into a complete video plan with scenes, voiceover script, B-roll prompts, and SEO titles.</p>
+    </section>
+
+    <section class="panel">
+      <div class="grid-form">
+        <div>
+          <label for="topic">Video Topic or Keyword</label>
+          <input id="topic" type="text" placeholder="e.g. Common mistakes wasting your time" value="5 Free Tools That Save Hours Every Week" />
+        </div>
+        <div>
+          <label for="format">Video Type & Duration</label>
+          <select id="format">
+            <option value="shorts">Shorts / Reels (45–60s · 4 scenes)</option>
+            <option value="mid">Tutorial Video (3–5 min · 6 scenes)</option>
+            <option value="story">Story / Facts (2–3 min · 5 scenes)</option>
+          </select>
+        </div>
+        <div>
+          <label for="tone">Narration Style</label>
+          <select id="tone">
+            <option value="direct">Fast & Direct (Strong Hook)</option>
+            <option value="edu">Step-by-Step Educational</option>
+            <option value="storytelling">Storytelling</option>
+          </select>
+        </div>
+        <div>
+          <label for="outLang">Output Language</label>
+          <select id="outLang">
+            <option value="ar">Arabic (with English B-Roll prompts)</option>
+            <option value="en">English (Full Script & Prompts)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn primary" type="button" onclick="generatePlan()">Generate Video Plan Now</button>
+        <button class="btn" type="button" onclick="copyAll()">Copy Full Plan</button>
+        <button class="btn" type="button" onclick="downloadTxt()">Download TXT</button>
+        <button class="btn" type="button" onclick="downloadJson()">Download JSON</button>
+      </div>
+    </section>
+
+    <section id="seoPanel" class="panel" style="display:none;">
+      <div class="scene-head">
+        <span class="scene-title">Suggested Publishing & SEO Data</span>
+        <button class="btn" type="button" onclick="copyText('seoBox')">Copy Launch Data</button>
+      </div>
+      <div id="seoBox" class="mono"></div>
+    </section>
+
+    <div id="scenesContainer"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let currentPlan = null;
+
+    function notify(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function generatePlan() {
+      const topic = document.getElementById("topic").value.trim() || "Smart Ideas to Get Things Done Faster";
+      const format = document.getElementById("format").value;
+      const tone = document.getElementById("tone").value;
+      const lang = document.getElementById("outLang").value;
+
+      const count = format === "shorts" ? 4 : (format === "story" ? 5 : 6);
+      const stepSec = format === "shorts" ? 15 : (format === "story" ? 30 : 45);
+      const scenes = [];
+
+      for (let i = 0; i < count; i++) {
+        const start = i * stepSec;
+        const end = (i + 1) * stepSec;
+        const timeRange = `${String(Math.floor(start/60)).padStart(2,"0")}:${String(start%60).padStart(2,"0")} - ${String(Math.floor(end/60)).padStart(2,"0")}:${String(end%60).padStart(2,"0")}`;
+
+        let roleAr = "Key Point";
+        let roleEn = "Key Point";
+        let voice = "";
+        let visual = "";
+
+        if (i === 0) {
+          roleAr = "Hook — Grab attention in the first 3 seconds";
+          roleEn = "Hook — Grab Attention in First 3 Seconds";
+          voice = lang === "ar"
+            ? (tone === "storytelling"
+                ? `Imagine mastering "${topic}" in under a minute... most people fall into the exact same trap without noticing.`
+                : `If you care about "${topic}", this practical breakdown will save you tons of trial and error.`)
+            : `If you want real results with "${topic}", stop wasting time on guesswork—here is the exact breakdown.`;
+          visual = `Close-up dramatic motion visual about "${topic}", bold kinetic text overlay, high-contrast dark studio lighting, 4k`;
+        } else if (i === count - 1) {
+          roleAr = "Summary & Call to Action (CTA)";
+          roleEn = "Summary & Call to Action (CTA)";
+          voice = lang === "ar"
+            ? `Takeaway on "${topic}": Start with one clear step today and apply it right away. Save this video and comment which part you will try first.`
+            : `Bottom line on "${topic}": pick one step today and test it right away. Save this video and comment which step you will try first.`;
+          visual = `Clean minimalist summary card with checklist icons, subtle animated background, end-screen layout`;
+        } else {
+          roleAr = `Step / Scene ${i} — Practical Application`;
+          roleEn = `Step / Scene ${i} — Practical Breakdown`;
+          voice = lang === "ar"
+            ? (tone === "edu"
+                ? `Step ${i} for "${topic}": Focus on simplifying the workflow and avoiding unnecessary complexity for faster, cleaner results.`
+                : `Point ${i}: Instead of the traditional approach to "${topic}", use a structured workflow that saves time and avoids distractions.`)
+            : `Step ${i} for "${topic}": keep the workflow simple and repeatable so you get consistent output without extra cost.`;
+          visual = `Screen recording / clean B-roll illustrating step ${i} of "${topic}", smooth zoom, subtle captions`;
+        }
+
+        scenes.push({ index: i + 1, timeRange, role: lang === "ar" ? roleAr : roleEn, voice, visual });
+      }
+
+      const seo = lang === "ar"
+        ? `Suggested Title:\n${topic} (Quick Practical Guide)\n\nDescription:\nIn this video, we walk through the key actionable steps for ${topic} clearly and concisely.\n\nKeywords:\n${topic}, practical guide, free tools, productivity, shorts`
+        : `Suggested Title:\n${topic} — Practical Step-by-Step Breakdown\n\nDescription:\nA concise, practical breakdown of ${topic} without fluff.\n\nTags:\n${topic}, faceless youtube, workflow, productivity, tutorial`;
+
+      currentPlan = { topic, format, tone, lang, seo, scenes };
+      localStorage.setItem("faceless_planner_last", JSON.stringify(currentPlan));
+      renderPlan();
+      notify(lang === "ar" ? "Video plan generated successfully" : "Video plan generated");
+    }
+
+    function renderPlan() {
+      if (!currentPlan) return;
+      document.getElementById("seoPanel").style.display = "block";
+      document.getElementById("seoBox").textContent = currentPlan.seo;
+
+      const box = document.getElementById("scenesContainer");
+      box.innerHTML = "";
+      currentPlan.scenes.forEach((s) => {
+        const card = document.createElement("section");
+        card.className = "scene-card";
+        card.innerHTML = `
+          <div class="scene-head">
+            <span class="scene-title">Scene ${s.index}: ${s.role}</span>
+            <span class="badge">${s.timeRange}</span>
+          </div>
+          <div class="box-label">Voiceover Script:</div>
+          <div class="mono">${escapeHtml(s.voice)}</div>
+          <div class="box-label">Shot Description / B-Roll or AI Image Prompt:</div>
+          <div class="mono">${escapeHtml(s.visual)}</div>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function formatPlainText() {
+      if (!currentPlan) generatePlan();
+      let out = `Topic: ${currentPlan.topic}\n====================================\n${currentPlan.seo}\n\n`;
+      currentPlan.scenes.forEach(s => {
+        out += `[Scene ${s.index} | ${s.timeRange}] ${s.role}\n- Voiceover: ${s.voice}\n- Visual/B-Roll: ${s.visual}\n\n`;
+      });
+      return out;
+    }
+
+    function copyText(id) {
+      navigator.clipboard.writeText(document.getElementById(id).textContent);
+      notify("Copied to clipboard");
+    }
+
+    function copyAll() {
+      navigator.clipboard.writeText(formatPlainText());
+      notify("Full plan copied");
+    }
+
+    function downloadTxt() {
+      const blob = new Blob([formatPlainText()], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "faceless_video_plan.txt";
+      a.click();
+    }
+
+    function downloadJson() {
+      if (!currentPlan) generatePlan();
+      const blob = new Blob([JSON.stringify(currentPlan, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "faceless_video_plan.json";
+      a.click();
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("faceless_planner_last") || "null");
+      if (saved && saved.scenes) { currentPlan = saved; renderPlan(); }
+      else { generatePlan(); }
+    } catch { generatePlan(); }
+  </script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Faceless Video Planner runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Faceless Video Planner?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Faceless Video Planner free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="finance_system.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Personal Finance System</a>
+    <a href="fraction_ratio_quick_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Fraction & Ratio Quick Calc</a>
+    <a href="image_translate.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Image Text Translator</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Faceless Video Planner",
+    "description":  "Faceless Video Planner runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/faceless_video_planner.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+
+

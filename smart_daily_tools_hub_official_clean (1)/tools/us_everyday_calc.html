@@ -1,0 +1,297 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>US Everyday Tip, Sales Tax & Paycheck Calculator</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --panel: #111b2e;
+      --panel-2: #0b1322;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .back-link { color: var(--accent); text-decoration: none; font-weight: 700; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .sub { color: var(--muted); margin: 0 0 16px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #fff;
+      border-color: transparent;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    label { display: block; color: var(--muted); font-size: 0.88rem; margin-bottom: 5px; }
+    input {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+    }
+    .result-box {
+      background: #040811;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .big { font-size: 1.35rem; font-weight: 800; color: var(--ok); margin-top: 6px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #fff;
+    }
+    .status { color: var(--ok); font-size: 0.9rem; margin-top: 8px; min-height: 22px; }
+    .wa-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+  </style>
+  <meta name="description" content="Use US Everyday Tip, Sales Tax &amp; Paycheck Calculator free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/us_everyday_calc.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="../index.html" id="backLink">← Home</a>
+      <span style="color:#94a3b8;font-size:0.88rem;"><span id="topBadge">Everyday Life &bull; Tip, Sales Tax &amp; Paycheck</span></span>
+    </div>
+
+    <div class="card">
+      <h1 id="titleEl">US Everyday Tip, Sales Tax &amp; Paycheck Calculator</h1>
+      <p class="sub" id="subEl">Fast daily calculators for restaurant tips &amp; bill splits, sales tax, and estimated take-home pay.</p>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-mode="tip" id="tabTip">Tip &amp; Split</button>
+        <button type="button" class="tab-btn" data-mode="tax" id="tabTax">Sales Tax</button>
+        <button type="button" class="tab-btn" data-mode="pay" id="tabPay">Paycheck Est.</button>
+      </div>
+
+      <div class="grid" id="inputsGrid"></div>
+
+      <div class="result-box" id="resultBox"></div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="btnCopy">Copy Result</button>
+      </div>
+      <div class="status" id="statusEl"></div>
+    </div>
+
+    <div class="wa-box">
+      <div>
+        <strong id="waTitle">Need a custom calculator, spreadsheet tool, or automation?</strong>
+        
+      </div>
+      
+    </div>
+  </div>
+
+  <script src="../i18n.js"></script>
+  <script>
+    (function () {
+      const isAr = false;
+      if (isAr) {
+        document.documentElement.lang = "ar";
+        document.documentElement.dir = "rtl";
+        backLink.textContent = "← Home";
+        titleEl.textContent = "US Everyday Tip, Sales Tax & Paycheck Calculator";
+        subEl.textContent = "Fast everyday calculators: tip & bill split, sales tax, and paycheck take-home estimator.";
+        tabTip.textContent = "Tip & Bill Splitter";
+        tabTax.textContent = "Sales Tax";
+        tabPay.textContent = "Paycheck Net Estimator";
+        btnCopy.textContent = "Copy Result";
+        var tb = document.getElementById('topBadge'); if (tb) tb.textContent = 'Everyday • Tip, Sales Tax & Paycheck';
+        waTitle.textContent = "Need a custom calculator, web tool, or automation script?";
+      }
+
+      let mode = "tip";
+      let lastSummary = "";
+
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          mode = btn.getAttribute("data-mode");
+          buildFields();
+          compute();
+        });
+      });
+
+      function buildFields() {
+        if (mode === "tip") {
+          inputsGrid.innerHTML =
+            "<div><label>" + "Bill Amount ($)" + "</label><input id='f1' type='number' value='85' step='any' /></div>" +
+            "<div><label>" + "Tip (%)" + "</label><input id='f2' type='number' value='18' step='any' /></div>" +
+            "<div><label>" + "Split People" + "</label><input id='f3' type='number' value='2' min='1' step='1' /></div>";
+        } else if (mode === "tax") {
+          inputsGrid.innerHTML =
+            "<div><label>" + "Item Price ($)" + "</label><input id='f1' type='number' value='120' step='any' /></div>" +
+            "<div><label>" + "Sales Tax (%)" + "</label><input id='f2' type='number' value='7.25' step='any' /></div>";
+        } else {
+          inputsGrid.innerHTML =
+            "<div><label>" + "Hourly Rate ($)" + "</label><input id='f1' type='number' value='25' step='any' /></div>" +
+            "<div><label>" + "Hours / Week" + "</label><input id='f2' type='number' value='40' step='any' /></div>" +
+            "<div><label>" + "Est. Tax / Deductions (%)" + "</label><input id='f3' type='number' value='20' step='any' /></div>";
+        }
+        inputsGrid.querySelectorAll("input").forEach(function (inp) {
+          inp.addEventListener("input", compute);
+        });
+      }
+
+      function compute() {
+        const a = parseFloat((document.getElementById("f1") || {}).value) || 0;
+        const b = parseFloat((document.getElementById("f2") || {}).value) || 0;
+        const c = parseFloat((document.getElementById("f3") || {}).value) || 1;
+
+        if (mode === "tip") {
+          const people = Math.max(1, Math.round(c));
+          const tipAmt = a * (b / 100);
+          const total = a + tipAmt;
+          const perPerson = total / people;
+          resultBox.innerHTML =
+            "<div>" + "Tip: " + "<b>$" + tipAmt.toFixed(2) + "</b> | " + "Total: " + "<b>$" + total.toFixed(2) + "</b></div>" +
+            "<div class='big'>" + "Per Person: " + "$" + perPerson.toFixed(2) + "</div>";
+          lastSummary = "Tip: $" + tipAmt.toFixed(2) + " | Total: $" + total.toFixed(2) + " | Per Person: $" + perPerson.toFixed(2);
+        } else if (mode === "tax") {
+          const taxAmt = a * (b / 100);
+          const total = a + taxAmt;
+          resultBox.innerHTML =
+            "<div>" + "Tax Amount: " + "<b>$" + taxAmt.toFixed(2) + "</b></div>" +
+            "<div class='big'>" + "Final Price: " + "$" + total.toFixed(2) + "</div>";
+          lastSummary = "Tax: $" + taxAmt.toFixed(2) + " | Final Price: $" + total.toFixed(2);
+        } else {
+          const grossWeekly = a * b;
+          const netWeekly = grossWeekly * (1 - Math.min(95, Math.max(0, c)) / 100);
+          const estMonthly = netWeekly * 4.33;
+          resultBox.innerHTML =
+            "<div>" + "Gross Weekly: " + "<b>$" + grossWeekly.toFixed(2) + "</b> | " + "Net Weekly: " + "<b>$" + netWeekly.toFixed(2) + "</b></div>" +
+            "<div class='big'>" + "Est. Monthly Take-Home: " + "$" + estMonthly.toFixed(2) + "</div>";
+          lastSummary = "Gross Weekly: $" + grossWeekly.toFixed(2) + " | Net Weekly: $" + netWeekly.toFixed(2) + " | Est. Monthly: $" + estMonthly.toFixed(2);
+        }
+      }
+
+      btnCopy.addEventListener("click", function () {
+        if (!lastSummary) return;
+        navigator.clipboard.writeText(lastSummary).then(function () {
+          statusEl.textContent = isAr ? "Result copied!" : "Result copied!";
+        });
+      });
+
+      buildFields();
+      compute();
+    })();
+  </script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">US Everyday Tip, Sales Tax & Paycheck Calculator runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use US Everyday Tip, Sales Tax & Paycheck Calculator?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is US Everyday Tip, Sales Tax & Paycheck Calculator free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="video_subtitle_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Multi-Language Video Subtitle Studio</a>
+    <a href="web_launch_config_builder.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Web Launch Config Builder</a>
+    <a href="website_cost_estimator.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Website Cost Estimator</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "US Everyday Tip, Sales Tax \u0026 Paycheck Calculator",
+    "description":  "US Everyday Tip, Sales Tax \u0026 Paycheck Calculator runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/us_everyday_calc.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

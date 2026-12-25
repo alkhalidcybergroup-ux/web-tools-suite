@@ -1,0 +1,548 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Productivity & Study System</title>
+  <meta name="description" content="Complete system for Pomodoro focus, daily tasks, GPA, and time tools locally in your browser." />
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #111b2e;
+      --card-2: #16233b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #132544, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 20px;
+    }
+    .brand { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn, select, input {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 13px; font-size: 14px; outline: none;
+    }
+    .btn { cursor: pointer; font-weight: 700; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none; color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn { padding: 10px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); color: var(--muted); font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .timer-display {
+      font-size: 48px; font-weight: 900; text-align: center; letter-spacing: 2px;
+      padding: 20px; margin: 12px 0; border-radius: 14px;
+      background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); color: #38bdf8;
+    }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .task-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; background: var(--card-2); border: 1px solid var(--border); margin-top: 8px;
+    }
+    .task-done { text-decoration: line-through; opacity: 0.6; }
+    .stat-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-size: 22px; font-weight: 800; color: #34d399; }
+    .hidden { display: none; }
+  </style>
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/productivity_system.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand" data-t="title">Smart Productivity & Study System</div>
+      <div class="actions">
+        
+        <a href="../index.html" class="btn" data-t="home">Back to Home</a>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="focus" data-t="tabFocus">Focus Timer & Tasks</button>
+      <button class="tab-btn" data-tab="gpa" data-t="tabGpa">GPA Calculator</button>
+      <button class="tab-btn" data-tab="timecalc" data-t="tabTime">Age & Time-Zone Calculator</button>
+    </div>
+
+    <!-- TAB 1: FOCUS & TASKS -->
+    <div id="tab-focus">
+      <div class="grid-2">
+        <div class="card">
+          <h3 data-t="pomoTitle">Pomodoro Focus Timer</h3>
+          <div class="form-row">
+            <div>
+              <label data-t="focusMinLbl">Focus Minutes</label>
+              <input type="number" id="focusMin" value="25" min="1" max="180" />
+            </div>
+            <div>
+              <label data-t="breakMinLbl">Break Minutes</label>
+              <input type="number" id="breakMin" value="5" min="1" max="60" />
+            </div>
+          </div>
+          <div class="actions">
+            <button id="startTimerBtn" class="btn btn-success" type="button" data-t="startBtn">Start</button>
+            <button id="pauseTimerBtn" class="btn" type="button" data-t="pauseBtn">Pause</button>
+            <button id="resetTimerBtn" class="btn btn-danger" type="button" data-t="resetBtn">Reset</button>
+            <button id="modeBreakBtn" class="btn" type="button" data-t="breakModeBtn">Break Mode</button>
+          </div>
+          <div id="timerDisplay" class="timer-display">25:00</div>
+          <div style="color:#94a3b8;font-size:13px;">
+            <span data-t="sessionsDone">Completed Sessions Today:</span> <strong id="sessionsCount" style="color:#38bdf8;">0</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 data-t="tasksTitle">Daily Task List</h3>
+          <div class="form-row">
+            <div>
+              <label data-t="taskNameLbl">Task</label>
+              <input type="text" id="taskInput" placeholder="Review Chapter 2 / Study task" />
+            </div>
+            <div>
+              <label data-t="prioLbl">Priority</label>
+              <select id="taskPrio">
+                <option value="high" data-t="prioHigh">High</option>
+                <option value="med" data-t="prioMed">Medium</option>
+                <option value="low" data-t="prioLow">Normal</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="addTaskBtn" class="btn btn-primary" type="button" data-t="addTaskBtn">Add Task</button>
+            <button id="clearDoneBtn" class="btn" type="button" data-t="clearDoneBtn">Clear Completed</button>
+          </div>
+          <div id="tasksList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: GPA CALCULATOR -->
+    <div id="tab-gpa" class="hidden">
+      <div class="card">
+        <h3 data-t="gpaTitle">Semester / Cumulative GPA Calculator</h3>
+        <div class="form-row">
+          <div>
+            <label data-t="subjNameLbl">Course Name</label>
+            <input type="text" id="subjName" placeholder="Mathematics" />
+          </div>
+          <div>
+            <label data-t="subjScoreLbl">Score (0 - 100)</label>
+            <input type="number" id="subjScore" value="90" min="0" max="100" step="0.1" />
+          </div>
+          <div>
+            <label data-t="subjHoursLbl">Credit Hours</label>
+            <input type="number" id="subjHours" value="3" min="1" max="12" />
+          </div>
+        </div>
+        <div class="actions">
+          <button id="addSubjBtn" class="btn btn-primary" type="button" data-t="addSubjBtn">Add Course</button>
+          <button id="resetSubjBtn" class="btn btn-danger" type="button" data-t="clearAll">Clear All</button>
+        </div>
+        <div id="subjList" style="margin-top:12px;"></div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="stat-label" data-t="gpaPct">Percentage Average</div>
+            <div class="stat-val" id="gpaPctVal">0%</div>
+          </div>
+          <div class="card">
+            <div class="stat-label" data-t="gpa4">GPA (out of 4.00)</div>
+            <div class="stat-val" id="gpa4Val">0.00</div>
+          </div>
+          <div class="card">
+            <div class="stat-label" data-t="totalHours">Total Hours</div>
+            <div class="stat-val" id="totalHoursVal">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: AGE & TIME DIFF -->
+    <div id="tab-timecalc" class="hidden">
+      <div class="card">
+        <h3 data-t="ageTitle">Exact Age & World Time-Zone Calculator</h3>
+        <div class="form-row">
+          <div>
+            <label data-t="dobLbl">Date of Birth</label>
+            <input type="date" id="dobInput" value="1998-01-01" />
+          </div>
+          <div>
+            <label data-t="tzFromLbl">First Time Zone (UTC +/- hr)</label>
+            <input type="number" id="tzA" value="3" min="-12" max="14" step="0.5" />
+          </div>
+          <div>
+            <label data-t="tzToLbl">Second Time Zone (UTC +/- hr)</label>
+            <input type="number" id="tzB" value="-5" min="-12" max="14" step="0.5" />
+          </div>
+        </div>
+        <button id="calcTimeBtn" class="btn btn-success" type="button" data-t="calcTimeBtn">Calculate Age & Time Diff</button>
+        <div class="grid-3">
+          <div class="card">
+            <div class="stat-label" data-t="ageResLbl">Current Age</div>
+            <div class="stat-val" id="ageRes">--</div>
+          </div>
+          <div class="card">
+            <div class="stat-label" data-t="tzDiffLbl">Time Difference</div>
+            <div class="stat-val" id="tzDiffRes">--</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const KEY = 'smart_prod_system_v1';
+      const STRINGS = {
+        ar: {
+          title: 'Smart Productivity & Study System',
+          home: 'Back to Home',
+          tabFocus: 'Focus Timer & Tasks',
+          tabGpa: 'GPA Calculator',
+          tabTime: 'Age & Time-Zone Calculator',
+          pomoTitle: 'Pomodoro Focus Timer',
+          focusMinLbl: 'Focus Minutes',
+          breakMinLbl: 'Break Minutes',
+          startBtn: 'Start',
+          pauseBtn: 'Pause',
+          resetBtn: 'Reset',
+          breakModeBtn: 'Break Mode',
+          sessionsDone: 'Completed Sessions Today:',
+          tasksTitle: 'Daily Task List',
+          taskNameLbl: 'Task',
+          prioLbl: 'Priority',
+          prioHigh: 'High',
+          prioMed: 'Medium',
+          prioLow: 'Normal',
+          addTaskBtn: 'Add Task',
+          clearDoneBtn: 'Clear Completed',
+          gpaTitle: 'Semester / Cumulative GPA Calculator',
+          subjNameLbl: 'Course Name',
+          subjScoreLbl: 'Score (0 - 100)',
+          subjHoursLbl: 'Credit Hours',
+          addSubjBtn: 'Add Course',
+          clearAll: 'Clear All',
+          gpaPct: 'Percentage Average',
+          gpa4: 'GPA (out of 4.00)',
+          totalHours: 'Total Hours',
+          ageTitle: 'Exact Age & World Time-Zone Calculator',
+          dobLbl: 'Date of Birth',
+          tzFromLbl: 'First Time Zone (UTC +/- hr)',
+          tzToLbl: 'Second Time Zone (UTC +/- hr)',
+          calcTimeBtn: 'Calculate Age & Time Diff',
+          ageResLbl: 'Current Age',
+          tzDiffLbl: 'Time Difference',
+          del: 'Delete'
+        },
+        en: {
+          title: 'Smart Productivity, Study & Time System',
+          home: 'Back to Home',
+          tabFocus: 'Focus Timer & Tasks',
+          tabGpa: 'GPA Calculator',
+          tabTime: 'Age & Time Zone Diff',
+          pomoTitle: 'Focus Session Timer (Pomodoro)',
+          focusMinLbl: 'Focus Minutes',
+          breakMinLbl: 'Break Minutes',
+          startBtn: 'Start',
+          pauseBtn: 'Pause',
+          resetBtn: 'Reset',
+          breakModeBtn: 'Break Mode',
+          sessionsDone: 'Sessions Completed Today:',
+          tasksTitle: 'Daily Tasks',
+          taskNameLbl: 'Task',
+          prioLbl: 'Priority',
+          prioHigh: 'High',
+          prioMed: 'Medium',
+          prioLow: 'Normal',
+          addTaskBtn: 'Add Task',
+          clearDoneBtn: 'Clear Done',
+          gpaTitle: 'Semester / Cumulative GPA Calculator',
+          subjNameLbl: 'Subject Name',
+          subjScoreLbl: 'Score / Grade (0 - 100)',
+          subjHoursLbl: 'Credit Hours',
+          addSubjBtn: 'Add Subject',
+          clearAll: 'Clear All',
+          gpaPct: 'Percentage GPA',
+          gpa4: '4.00 Scale GPA',
+          totalHours: 'Total Hours',
+          ageTitle: 'Exact Age & Global Time Zone Difference',
+          dobLbl: 'Date of Birth',
+          tzFromLbl: 'Zone 1 Offset (UTC +/- hrs)',
+          tzToLbl: 'Zone 2 Offset (UTC +/- hrs)',
+          calcTimeBtn: 'Calculate Age & Diff',
+          ageResLbl: 'Current Age',
+          tzDiffLbl: 'Time Difference',
+          del: 'Delete'
+        }
+      };
+
+      const state = Object.assign({
+        lang: localStorage.getItem('smart_hub_lang') || 'ar',
+        sessions: 0,
+        tasks: [],
+        subjects: []
+      }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+
+      let secondsLeft = (parseInt(document.getElementById('focusMin').value, 10) || 25) * 60;
+      let timerId = null;
+
+      function save() {
+        localStorage.setItem(KEY, JSON.stringify(state));
+        localStorage.setItem('smart_hub_lang', state.lang);
+      }
+
+      function renderTimer() {
+        const m = Math.floor(Math.max(0, secondsLeft) / 60);
+        const s = Math.max(0, secondsLeft) % 60;
+        document.getElementById('timerDisplay').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        document.getElementById('sessionsCount').textContent = state.sessions;
+      }
+
+      function startTimer() {
+        if (timerId) return;
+        timerId = setInterval(() => {
+          if (secondsLeft > 0) {
+            secondsLeft--;
+            renderTimer();
+          } else {
+            clearInterval(timerId);
+            timerId = null;
+            state.sessions++;
+            save();
+            renderTimer();
+          }
+        }, 1000);
+      }
+
+      function pauseTimer() {
+        clearInterval(timerId);
+        timerId = null;
+      }
+
+      function resetTimer() {
+        pauseTimer();
+        secondsLeft = (parseInt(document.getElementById('focusMin').value, 10) || 25) * 60;
+        renderTimer();
+      }
+
+      function setBreakMode() {
+        pauseTimer();
+        secondsLeft = (parseInt(document.getElementById('breakMin').value, 10) || 5) * 60;
+        renderTimer();
+      }
+
+      function renderTasks() {
+        const list = document.getElementById('tasksList');
+        list.innerHTML = '';
+        state.tasks.forEach((t, i) => {
+          const div = document.createElement('div');
+          div.className = 'task-item';
+          const span = document.createElement('span');
+          span.textContent = `[${t.prio}] ${t.title}`;
+          if (t.done) span.classList.add('task-done');
+          span.style.cursor = 'pointer';
+          span.onclick = () => {
+            t.done = !t.done;
+            save();
+            renderTasks();
+          };
+          const del = document.createElement('button');
+          del.className = 'btn btn-danger';
+          del.textContent = STRINGS[state.lang].del;
+          del.onclick = () => {
+            state.tasks.splice(i, 1);
+            save();
+            renderTasks();
+          };
+          div.appendChild(span);
+          div.appendChild(del);
+          list.appendChild(div);
+        });
+      }
+
+      function renderGpa() {
+        const list = document.getElementById('subjList');
+        list.innerHTML = '';
+        let totalHrs = 0;
+        let weighted = 0;
+        state.subjects.forEach((s, i) => {
+          totalHrs += s.hours;
+          weighted += s.score * s.hours;
+          const row = document.createElement('div');
+          row.className = 'task-item';
+          row.innerHTML = `<span>${s.name} — <strong>${s.score}%</strong> (${s.hours}h)</span>`;
+          const del = document.createElement('button');
+          del.className = 'btn btn-danger';
+          del.textContent = STRINGS[state.lang].del;
+          del.onclick = () => {
+            state.subjects.splice(i, 1);
+            save();
+            renderGpa();
+          };
+          row.appendChild(del);
+          list.appendChild(row);
+        });
+        const avgPct = totalHrs > 0 ? (weighted / totalHrs) : 0;
+        const avg4 = (avgPct / 100) * 4;
+        document.getElementById('gpaPctVal').textContent = avgPct.toFixed(2) + '%';
+        document.getElementById('gpa4Val').textContent = avg4.toFixed(2);
+        document.getElementById('totalHoursVal').textContent = totalHrs;
+      }
+
+      function calcAgeAndTz() {
+        const dobVal = document.getElementById('dobInput').value;
+        if (dobVal) {
+          const dob = new Date(dobVal + 'T00:00:00');
+          const now = new Date();
+          let years = now.getFullYear() - dob.getFullYear();
+          const mDiff = now.getMonth() - dob.getMonth();
+          if (mDiff < 0 || (mDiff === 0 && now.getDate() < dob.getDate())) years--;
+          document.getElementById('ageRes').textContent = Math.max(0, years) + (state.lang === 'en' ? ' yrs' : ' yr');
+        }
+        const a = parseFloat(document.getElementById('tzA').value) || 0;
+        const b = parseFloat(document.getElementById('tzB').value) || 0;
+        const diff = Math.abs(a - b);
+        document.getElementById('tzDiffRes').textContent = diff + (state.lang === 'en' ? ' hrs' : ' hr');
+      }
+
+      function applyLang() {
+        const isEn = state.lang === 'en';
+        document.documentElement.lang = state.lang;
+        document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+        document.querySelectorAll('[data-t]').forEach(el => {
+          const k = el.getAttribute('data-t');
+          if (STRINGS[state.lang][k]) el.textContent = STRINGS[state.lang][k];
+        });
+        renderTasks();
+        renderGpa();
+        calcAgeAndTz();
+      }
+
+      const _langBtn = document.getElementById('langToggle'); if (_langBtn) _langBtn.onclick = () => {
+        state.lang = state.lang === 'ar' ? 'en' : 'ar';
+        save();
+        applyLang();
+      };
+
+      document.getElementById('startTimerBtn').onclick = startTimer;
+      document.getElementById('pauseTimerBtn').onclick = pauseTimer;
+      document.getElementById('resetTimerBtn').onclick = resetTimer;
+      document.getElementById('modeBreakBtn').onclick = setBreakMode;
+
+      document.getElementById('addTaskBtn').onclick = () => {
+        const title = (document.getElementById('taskInput').value || '').trim();
+        const prio = document.getElementById('taskPrio').value;
+        if (!title) return;
+        state.tasks.unshift({ title, prio, done: false });
+        document.getElementById('taskInput').value = '';
+        save();
+        renderTasks();
+      };
+
+      document.getElementById('clearDoneBtn').onclick = () => {
+        state.tasks = state.tasks.filter(t => !t.done);
+        save();
+        renderTasks();
+      };
+
+      document.getElementById('addSubjBtn').onclick = () => {
+        const name = (document.getElementById('subjName').value || '').trim() || 'Subject';
+        const score = Math.min(100, Math.max(0, parseFloat(document.getElementById('subjScore').value) || 0));
+        const hours = Math.max(1, parseInt(document.getElementById('subjHours').value, 10) || 1);
+        state.subjects.push({ name, score, hours });
+        document.getElementById('subjName').value = '';
+        save();
+        renderGpa();
+      };
+
+      document.getElementById('resetSubjBtn').onclick = () => {
+        state.subjects = [];
+        save();
+        renderGpa();
+      };
+
+      document.getElementById('calcTimeBtn').onclick = calcAgeAndTz;
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const t = btn.getAttribute('data-tab');
+          ['focus', 'gpa', 'timecalc'].forEach(id => {
+            document.getElementById('tab-' + id).classList.toggle('hidden', id !== t);
+          });
+        };
+      });
+
+      applyLang();
+      renderTimer();
+    })();
+  </script>
+<script src="../i18n.js"></script>
+
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Smart Productivity & Study System runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Smart Productivity & Study System?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Smart Productivity & Study System free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="qibla.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Qibla Compass</a>
+    <a href="qr_generator.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">QR Code Generator</a>
+    <a href="quick_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Daily Budget Calculator</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Smart Productivity \u0026 Study System",
+    "description":  "Smart Productivity \u0026 Study System runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/productivity_system.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

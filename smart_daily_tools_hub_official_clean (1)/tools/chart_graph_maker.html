@@ -1,0 +1,390 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chart & Graph Studio</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-2: #182340;
+    --text: #eef2ff;
+    --muted: #9aa7c7;
+    --accent: #38bdf8;
+    --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #0f172a, var(--bg) 58%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  .container { max-width: 1140px; margin: 0 auto; padding: 22px 16px 46px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 1.38rem; }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  select, input, textarea, button {
+    font-family: inherit; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); padding: 9px 12px; font-size: 0.92rem;
+  }
+  input[type="color"] { width: 46px; height: 38px; padding: 2px; cursor: pointer; background: transparent; }
+  button { cursor: pointer; font-weight: 600; transition: transform 0.12s ease, opacity 0.15s ease; }
+  button:hover { opacity: 0.93; transform: translateY(-1px); }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; }
+  .btn-success { background: #16a34a; border: none; color: #fff; }
+  .grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 16px; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 1.08rem; }
+  label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+  .field { margin-bottom: 12px; }
+  canvas {
+    width: 100%; max-width: 100%; height: auto; border-radius: 12px;
+    background: #080d1a; border: 1px solid var(--border); display: block;
+  }
+</style>
+  <meta name="description" content="Use Chart &amp; Graph Studio free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/chart_graph_maker.html" />
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1 id="t-title">Interactive Chart & Graph Studio</h1>
+      <p class="subtitle" id="t-sub">Turn numbers into bar, line, or pie charts and export PNGs instantly.</p>
+    </div>
+    <div class="row">
+      <select id="langSelect" aria-label="Language">
+        <option value="ar">Arabic (RTL)</option>
+        <option value="en">English (LTR)</option>
+        <option value="es">Español (LTR)</option>
+        <option value="fr">Français (LTR)</option>
+      </select>
+      <button class="btn-success" id="btnExportPng" type="button">Download PNG</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="h-settings">Chart & Data Settings</h2>
+      <div class="field">
+        <label id="l-chartTitle" for="chartTitle">Chart Title</label>
+        <input type="text" id="chartTitle" style="width:100%;" value="Quarterly Growth" />
+      </div>
+      <div class="row field">
+        <div style="flex:1;min-width:140px;">
+          <label id="l-chartType" for="chartType">Chart Type</label>
+          <select id="chartType" style="width:100%;">
+            <option value="bar">Bar Chart</option>
+            <option value="line">Line Chart</option>
+            <option value="pie">Pie Chart</option>
+          </select>
+        </div>
+        <div>
+          <label id="l-accent" for="accentColor">Primary Color</label>
+          <input type="color" id="accentColor" value="#38bdf8" />
+        </div>
+      </div>
+      <div class="field">
+        <label id="l-dataLines" for="dataInput">Data (one per line: Label: Value)</label>
+        <textarea id="dataInput" rows="7" style="width:100%;font-family:monospace;">Q1: 120
+Q2: 185
+Q3: 240
+Q4: 310</textarea>
+      </div>
+      <div class="row">
+        <button class="btn-primary" id="btnDraw" type="button">Update Diagram</button>
+        <button id="btnSample" type="button">Sample Data</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="h-preview">Live Preview</h2>
+      <canvas id="chartCanvas" width="760" height="460"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const I18N = {
+    ar: {
+      dir: "rtl",
+      title: "Interactive Chart & Graph Studio",
+      sub: "Turn numbers into bar, line, or pie charts and export PNGs instantly.",
+      exportPng: "Download PNG",
+      settings: "Chart & Data Settings",
+      chartTitle: "Chart Title",
+      chartType: "Chart Type",
+      accent: "Primary Color",
+      dataLines: "Data (one per line: Label: Value)",
+      draw: "Update Diagram",
+      sample: "Sample Data",
+      preview: "Live Preview"
+    },
+    en: {
+      dir: "ltr",
+      title: "Interactive Chart & Graph Studio",
+      sub: "Turn your numbers into bar, line, or pie charts and export high-res PNG images.",
+      exportPng: "Download PNG",
+      settings: "Chart Settings & Data",
+      chartTitle: "Chart Title",
+      chartType: "Chart Type",
+      accent: "Primary Color",
+      dataLines: "Data rows (one per line: Label: Value)",
+      draw: "Update Chart",
+      sample: "Sample Data",
+      preview: "Live Preview"
+    },
+    es: {
+      dir: "ltr",
+      title: "Estudio de Gráficos Interactivos",
+      sub: "Convierte tus datos en gráficos de barras, líneas o circular y descarga PNG.",
+      exportPng: "Descargar PNG",
+      settings: "Ajustes y Datos",
+      chartTitle: "Título del Gráfico",
+      chartType: "Tipo de Gráfico",
+      accent: "Color Principal",
+      dataLines: "Datos (una fila por línea: Nombre: Valor)",
+      draw: "Actualizar",
+      sample: "Datos de Ejemplo",
+      preview: "Vista Previa"
+    },
+    fr: {
+      dir: "ltr",
+      title: "Studio de Graphiques Interactifs",
+      sub: "Transformez vos données en graphiques barres, courbes ou secteurs et exportez en PNG.",
+      exportPng: "Télécharger PNG",
+      settings: "Paramètres et Données",
+      chartTitle: "Titre du Graphique",
+      chartType: "Type de Graphique",
+      accent: "Couleur Principale",
+      dataLines: "Données (une ligne par entrée : Nom: Valeur)",
+      draw: "Mettre à jour",
+      sample: "Exemple",
+      preview: "Aperçu"
+    }
+  };
+
+  let lang = "en";
+  if (!I18N[lang]) lang = "ar";
+
+  function applyLang() {
+    const d = I18N[lang] || I18N.ar;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = d.dir;
+    document.getElementById("langSelect").value = lang;
+    document.getElementById("t-title").textContent = d.title;
+    document.getElementById("t-sub").textContent = d.sub;
+    document.getElementById("btnExportPng").textContent = d.exportPng;
+    document.getElementById("h-settings").textContent = d.settings;
+    document.getElementById("l-chartTitle").textContent = d.chartTitle;
+    document.getElementById("l-chartType").textContent = d.chartType;
+    document.getElementById("l-accent").textContent = d.accent;
+    document.getElementById("l-dataLines").textContent = d.dataLines;
+    document.getElementById("btnDraw").textContent = d.draw;
+    document.getElementById("btnSample").textContent = d.sample;
+    document.getElementById("h-preview").textContent = d.preview;
+  }
+
+  function parseRows(raw) {
+    return raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map((line, idx) => {
+      const parts = line.split(/[:،,]/);
+      const label = (parts[0] || ("#" + (idx + 1))).trim();
+      const val = parseFloat((parts[1] || "0").trim());
+      return { label, value: Number.isFinite(val) ? Math.max(0, val) : 0 };
+    });
+  }
+
+  function paletteFor(baseHex, count) {
+    const colors = ["#38bdf8", "#22c55e", "#f59e0b", "#a855f7", "#ef4444", "#14b8a6", "#f97316"];
+    colors[0] = baseHex;
+    const out = [];
+    for (let i = 0; i < count; i++) out.push(colors[i % colors.length]);
+    return out;
+  }
+
+  function drawChart() {
+    const canvas = document.getElementById("chartCanvas");
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#080d1a";
+    ctx.fillRect(0, 0, w, h);
+
+    const title = document.getElementById("chartTitle").value.trim();
+    const type = document.getElementById("chartType").value;
+    const accent = document.getElementById("accentColor").value;
+    const rows = parseRows(document.getElementById("dataInput").value);
+
+    ctx.fillStyle = "#eef2ff";
+    ctx.font = "bold 20px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(title || "Chart", w / 2, 38);
+
+    if (!rows.length) return;
+    const cols = paletteFor(accent, rows.length);
+
+    if (type === "pie") {
+      const total = rows.reduce((s, r) => s + r.value, 0) || 1;
+      const cx = w * 0.42, cy = h * 0.56, rad = Math.min(w, h) * 0.28;
+      let startAng = -Math.PI / 2;
+      rows.forEach((r, i) => {
+        const slice = (r.value / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, rad, startAng, startAng + slice);
+        ctx.closePath();
+        ctx.fillStyle = cols[i];
+        ctx.fill();
+        startAng += slice;
+
+        const ly = 95 + i * 32;
+        ctx.fillStyle = cols[i];
+        ctx.fillRect(w * 0.72, ly - 12, 16, 16);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "14px system-ui, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`${r.label}: ${r.value}`, w * 0.72 + 24, ly + 1);
+      });
+      return;
+    }
+
+    const padL = 70, padR = 36, padT = 72, padB = 64;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const maxVal = Math.max(...rows.map(r => r.value), 1);
+
+    ctx.strokeStyle = "rgba(148,163,184,0.22)";
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const y = padT + (plotH * g) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "12px monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(Math.round(maxVal * (1 - g / 4)), padL - 10, y + 4);
+    }
+
+    const step = plotW / rows.length;
+    if (type === "bar") {
+      const bw = Math.min(64, step * 0.56);
+      rows.forEach((r, i) => {
+        const bh = (r.value / maxVal) * plotH;
+        const x = padL + i * step + (step - bw) / 2;
+        const y = padT + plotH - bh;
+        ctx.fillStyle = cols[i];
+        ctx.fillRect(x, y, bw, bh);
+
+        ctx.fillStyle = "#eef2ff";
+        ctx.font = "bold 12px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(r.value, x + bw / 2, y - 8);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "12px system-ui, sans-serif";
+        ctx.fillText(r.label, x + bw / 2, h - padB + 22);
+      });
+    } else {
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      const pts = rows.map((r, i) => ({
+        x: padL + i * step + step / 2,
+        y: padT + plotH - (r.value / maxVal) * plotH,
+        r
+      }));
+      pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.stroke();
+
+      pts.forEach(p => {
+        ctx.fillStyle = accent;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#eef2ff";
+        ctx.font = "bold 12px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(p.r.value, p.x, p.y - 11);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "12px system-ui, sans-serif";
+        ctx.fillText(p.r.label, p.x, h - padB + 22);
+      });
+    }
+  }
+
+  document.getElementById("langSelect").addEventListener("change", e => { lang = e.target.value; applyLang(); drawChart(); });
+  document.getElementById("btnDraw").addEventListener("click", drawChart);
+  ["chartTitle", "chartType", "accentColor", "dataInput"].forEach(id => {
+    document.getElementById(id).addEventListener("input", drawChart);
+    document.getElementById(id).addEventListener("change", drawChart);
+  });
+  document.getElementById("btnSample").addEventListener("click", () => {
+    document.getElementById("dataInput").value = "Mon: 45\nTue: 72\nWed: 60\nThu: 95\nFri: 110";
+    drawChart();
+  });
+  document.getElementById("btnExportPng").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = document.getElementById("chartCanvas").toDataURL("image/png");
+    a.download = "chart_graph.png";
+    a.click();
+  });
+
+  applyLang();
+  drawChart();
+})();
+</script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Chart & Graph Studio runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Chart & Graph Studio?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Chart & Graph Studio free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="color_contrast_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Color, Gradient & Contrast Studio</a>
+    <a href="contract_agreement_builder.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Contract & Agreement Builder</a>
+    <a href="ecommerce_profit_hub.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">E-Commerce Pricing & Profit Hub</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Chart \u0026 Graph Studio",
+    "description":  "Chart \u0026 Graph Studio runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/chart_graph_maker.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

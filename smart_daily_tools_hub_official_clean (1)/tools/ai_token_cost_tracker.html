@@ -1,0 +1,471 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>AI Token Cost Tracker</title>
+  <meta name="description" content="Fast local tool to calculate AI token usage and API costs against your budget with TXT, CSV, and JSON exports." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/ai_token_cost_tracker.html" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(17, 25, 46, 0.86);
+      --border: rgba(148, 163, 184, 0.18);
+      --accent: #6366f1;
+      --accent2: #06b6d4;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(99,102,241,0.18), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(6,182,212,0.15), transparent 40%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 18px 60px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(17, 25, 46, 0.92);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: #818cf8; }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: 0; color: #fff; }
+    .btn.danger { border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    .hero, .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3.6vw, 32px);
+      background: linear-gradient(90deg, #fff, #a5b4fc, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(6, 182, 212, 0.14);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #67e8f9; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+    .kpi {
+      background: rgba(7, 11, 20, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 20px; font-weight: 800; color: #fff; }
+    .meter-wrap { margin-top: 14px; }
+    .meter-bar { width: 100%; height: 12px; border-radius: 999px; background: rgba(148,163,184,0.16); overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; background: var(--ok); transition: width 0.25s ease, background 0.25s ease; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: right; }
+    th { color: #a5b4fc; font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid #38bdf8; color: #f8fafc;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; display: none; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="btn" href="../index.html">← Back to Main Hub</a>
+      <span class="badge">100% Local • Local Token & Cost Tracker</span>
+    </div>
+
+    <section class="hero">
+      <h1>AI Token Cost Tracker</h1>
+      <p class="sub">Calculate token usage and daily/monthly API costs against your budget locally.</p>
+    </section>
+
+    <section class="panel">
+      <div class="grid-4">
+        <div>
+          <label for="preset">Pricing Preset (per 1M Tokens)</label>
+          <select id="preset" onchange="applyPreset()">
+            <option value="custom">Custom (Manual Input)</option>
+            <option value="lite" selected>Fast Lightweight Model ($0.30 / $1.20)</option>
+            <option value="pro">Advanced Analysis Model ($2.50 / $10.00)</option>
+            <option value="reasoning">Deep Reasoning Model ($5.00 / $20.00)</option>
+          </select>
+        </div>
+        <div>
+          <label for="inPrice">Price per 1M Input Tokens ($)</label>
+          <input id="inPrice" type="number" step="0.01" min="0" value="0.30" oninput="recalc()" />
+        </div>
+        <div>
+          <label for="outPrice">Price per 1M Output Tokens ($)</label>
+          <input id="outPrice" type="number" step="0.01" min="0" value="1.20" oninput="recalc()" />
+        </div>
+        <div>
+          <label for="budget">Target Budget ($)</label>
+          <input id="budget" type="number" step="0.5" min="0.1" value="20" oninput="recalc()" />
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div>
+          <label for="inTokens">Input Tokens</label>
+          <input id="inTokens" type="number" step="100" min="0" value="45000" oninput="recalc()" />
+        </div>
+        <div>
+          <label for="outTokens">Output Tokens</label>
+          <input id="outTokens" type="number" step="100" min="0" value="18000" oninput="recalc()" />
+        </div>
+        <div>
+          <label for="daysCount">Days for Period Estimate</label>
+          <input id="daysCount" type="number" step="1" min="1" max="365" value="30" oninput="recalc()" />
+        </div>
+        <div>
+          <label for="sessionNote">Session / Task Name</label>
+          <input id="sessionNote" type="text" placeholder="e.g. Code review or script generation" value="Coding & Automation Session" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="sampleText">Auto-estimate Tokens from Text (optional)</label>
+          <textarea id="sampleText" rows="2" placeholder="Paste text here to estimate tokens and add to input..." oninput="estimateFromText()"></textarea>
+        </div>
+        <div style="display:flex; flex-direction:column; justify-content:flex-end;">
+          <div class="toolbar">
+            <button class="btn primary" type="button" onclick="addSampleToInput()">Use Text Estimate as Input</button>
+            <button class="btn primary" type="button" onclick="saveSession()">Save Session to Log</button>
+            <button class="btn" type="button" onclick="copyReport()">Copy Report</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Current Request Cost</div>
+          <div class="kpi-val" id="runCost">$0.0000</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Estimated Period Cost</div>
+          <div class="kpi-val" id="periodCost">$0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Total Recorded Cost</div>
+          <div class="kpi-val" id="totalLoggedCost">$0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Total Recorded Tokens</div>
+          <div class="kpi-val" id="totalLoggedTokens">0</div>
+        </div>
+      </div>
+
+      <div class="meter-wrap">
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+          <span id="budgetStatus">Recorded Budget Usage: 0%</span>
+          <span id="remainingBudget">Remaining: $20.00</span>
+        </div>
+        <div class="meter-bar"><div id="budgetBar" class="meter-fill"></div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="topbar" style="margin-bottom:10px;">
+        <strong>Locally Saved Sessions & Logs</strong>
+        <div class="toolbar">
+          <button class="btn" type="button" onclick="exportTxt()">Export TXT</button>
+          <button class="btn" type="button" onclick="exportCsv()">Export CSV</button>
+          <button class="btn" type="button" onclick="exportJson()">Export JSON</button>
+          <button class="btn danger" type="button" onclick="clearLogs()">Clear Log</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Session / Task</th>
+              <th>Input Tokens</th>
+              <th>Output Tokens</th>
+              <th>Cost ($)</th>
+              <th>Delete</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "ai_token_cost_logs_v1";
+    let logs = [];
+    let lastEstimatedTokens = 0;
+
+    function notify(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function applyPreset() {
+      const p = document.getElementById("preset").value;
+      const inEl = document.getElementById("inPrice");
+      const outEl = document.getElementById("outPrice");
+      if (p === "lite") { inEl.value = "0.30"; outEl.value = "1.20"; }
+      else if (p === "pro") { inEl.value = "2.50"; outEl.value = "10.00"; }
+      else if (p === "reasoning") { inEl.value = "5.00"; outEl.value = "20.00"; }
+      recalc();
+    }
+
+    function estimateFromText() {
+      const txt = document.getElementById("sampleText").value || "";
+      const hasArabic = /[\u0600-\u06FF]/.test(txt);
+      const divisor = hasArabic ? 2.2 : 4;
+      lastEstimatedTokens = txt.trim() ? Math.max(1, Math.round(txt.length / divisor)) : 0;
+    }
+
+    function addSampleToInput() {
+      estimateFromText();
+      if (!lastEstimatedTokens) { notify("Enter text first to estimate tokens."); return; }
+      const inp = document.getElementById("inTokens");
+      inp.value = (Number(inp.value) || 0) + lastEstimatedTokens;
+      recalc();
+      notify(`Added ~${lastEstimatedTokens.toLocaleString()} tokens to input`);
+    }
+
+    function calcSingleCost(inTok, outTok, inRate, outRate) {
+      return ((inTok / 1000000) * inRate) + ((outTok / 1000000) * outRate);
+    }
+
+    function recalc() {
+      const inRate = Math.max(0, Number(document.getElementById("inPrice").value) || 0);
+      const outRate = Math.max(0, Number(document.getElementById("outPrice").value) || 0);
+      const budget = Math.max(0.01, Number(document.getElementById("budget").value) || 20);
+      const inTok = Math.max(0, Number(document.getElementById("inTokens").value) || 0);
+      const outTok = Math.max(0, Number(document.getElementById("outTokens").value) || 0);
+      const days = Math.max(1, Number(document.getElementById("daysCount").value) || 30);
+
+      const singleCost = calcSingleCost(inTok, outTok, inRate, outRate);
+      const periodCost = singleCost * days;
+
+      let loggedCost = 0;
+      let loggedTokens = 0;
+      logs.forEach(item => {
+        loggedCost += Number(item.cost) || 0;
+        loggedTokens += (Number(item.inTokens) || 0) + (Number(item.outTokens) || 0);
+      });
+
+      document.getElementById("runCost").textContent = "$" + singleCost.toFixed(4);
+      document.getElementById("periodCost").textContent = "$" + periodCost.toFixed(2);
+      document.getElementById("totalLoggedCost").textContent = "$" + loggedCost.toFixed(2);
+      document.getElementById("totalLoggedTokens").textContent = loggedTokens.toLocaleString();
+
+      const pct = Math.min(100, (loggedCost / budget) * 100);
+      const rem = budget - loggedCost;
+      const bar = document.getElementById("budgetBar");
+      bar.style.width = pct.toFixed(1) + "%";
+      bar.style.background = pct >= 90 ? "var(--danger)" : (pct >= 70 ? "var(--warn)" : "var(--ok)");
+
+      document.getElementById("budgetStatus").textContent = `Recorded Budget Usage: ${pct.toFixed(1)}%`;
+      document.getElementById("remainingBudget").textContent = rem >= 0
+        ? `Remaining: $${rem.toFixed(2)}`
+        : `Over budget by: $${Math.abs(rem).toFixed(2)}`;
+    }
+
+    function saveSession() {
+      const inRate = Math.max(0, Number(document.getElementById("inPrice").value) || 0);
+      const outRate = Math.max(0, Number(document.getElementById("outPrice").value) || 0);
+      const inTok = Math.max(0, Number(document.getElementById("inTokens").value) || 0);
+      const outTok = Math.max(0, Number(document.getElementById("outTokens").value) || 0);
+      const note = (document.getElementById("sessionNote").value || "Untitled Session").trim();
+      const cost = calcSingleCost(inTok, outTok, inRate, outRate);
+
+      logs.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" }),
+        note,
+        inTokens: inTok,
+        outTokens: outTok,
+        cost: Number(cost.toFixed(6))
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      renderLogs();
+      recalc();
+      notify("Session saved to local log");
+    }
+
+    function deleteLog(id) {
+      logs = logs.filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      renderLogs();
+      recalc();
+    }
+
+    function clearLogs() {
+      logs = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderLogs();
+      recalc();
+      notify("Session log cleared");
+    }
+
+    function renderLogs() {
+      const body = document.getElementById("logsBody");
+      if (!logs.length) {
+        body.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8;">No saved sessions yet. Click "Save Session to Log" to record usage.</td></tr>';
+        return;
+      }
+      body.innerHTML = logs.map(item => `
+        <tr>
+          <td>${escapeHtml(item.date)}</td>
+          <td>${escapeHtml(item.note)}</td>
+          <td>${Number(item.inTokens).toLocaleString()}</td>
+          <td>${Number(item.outTokens).toLocaleString()}</td>
+          <td>$${Number(item.cost).toFixed(4)}</td>
+          <td><button class="btn danger" style="padding:4px 9px; font-size:12px;" onclick="deleteLog(${item.id})">Delete</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function buildSummaryText() {
+      const runCost = document.getElementById("runCost").textContent;
+      const periodCost = document.getElementById("periodCost").textContent;
+      const totalLoggedCost = document.getElementById("totalLoggedCost").textContent;
+      const totalLoggedTokens = document.getElementById("totalLoggedTokens").textContent;
+      let txt = `AI Token Usage & Cost Report\n====================================\n`;
+      txt += `Current Request Cost: ${runCost}\nEstimated Period Cost: ${periodCost}\nTotal Recorded Cost: ${totalLoggedCost}\nTotal Recorded Tokens: ${totalLoggedTokens}\n\nSessions:\n`;
+      logs.forEach((l, idx) => {
+        txt += `${idx + 1}. [${l.date}] ${l.note} | In: ${l.inTokens} | Out: ${l.outTokens} | Cost: $${Number(l.cost).toFixed(4)}\n`;
+      });
+      return txt;
+    }
+
+    function copyReport() {
+      navigator.clipboard.writeText(buildSummaryText());
+      notify("Report copied to clipboard");
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob(["\uFEFF" + content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function exportTxt() { downloadFile(buildSummaryText(), "ai_token_cost_report.txt", "text/plain;charset=utf-8"); }
+
+    function exportJson() { downloadFile(JSON.stringify(logs, null, 2), "ai_token_cost_logs.json", "application/json;charset=utf-8"); }
+
+    function exportCsv() {
+      let csv = "Date,Session,InputTokens,OutputTokens,CostUSD\n";
+      logs.forEach(l => {
+        const safeNote = `"${String(l.note).replace(/"/g, '""')}"`;
+        csv += `"${l.date}",${safeNote},${l.inTokens},${l.outTokens},${l.cost}\n`;
+      });
+      downloadFile(csv, "ai_token_cost_logs.csv", "text/csv;charset=utf-8");
+    }
+
+    try { logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]") || []; } catch { logs = []; }
+    renderLogs();
+    recalc();
+  </script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">AI Token Cost Tracker runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use AI Token Cost Tracker?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is AI Token Cost Tracker free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="audio_voice_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Audio Voice Recorder & Waveform Studio</a>
+    <a href="chart_graph_maker.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Chart & Graph Studio</a>
+    <a href="color_contrast_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Color, Gradient & Contrast Studio</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "AI Token Cost Tracker",
+    "description":  "AI Token Cost Tracker runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/ai_token_cost_tracker.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+
+

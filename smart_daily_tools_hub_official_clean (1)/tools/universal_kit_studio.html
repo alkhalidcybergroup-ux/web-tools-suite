@@ -1,0 +1,741 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Universal Kit Studio</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-2: #182340;
+    --text: #eef2ff;
+    --muted: #9aa7c7;
+    --accent: #38bdf8;
+    --accent-2: #22c55e;
+    --warn: #f59e0b;
+    --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #172554, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 24px 18px 48px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 1.4rem; }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  select, input, textarea, button {
+    font-family: inherit;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 9px 12px;
+    font-size: 0.92rem;
+  }
+  button {
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+  }
+  button:hover { opacity: 0.94; transform: translateY(-1px); }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border: none;
+    color: #fff;
+  }
+  .btn-success {
+    background: #16a34a;
+    border: none;
+    color: #fff;
+  }
+  .btn-ghost {
+    background: transparent;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #061021;
+    border-color: transparent;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .stat-label { color: var(--muted); font-size: 0.82rem; }
+  .stat-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; color: var(--accent); }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 16px;
+  }
+  @media (max-width: 860px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 1.08rem;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .module-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .module-item {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .module-title { font-weight: 700; }
+  .module-meta { font-size: 0.82rem; color: var(--muted); }
+  .badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    background: rgba(56,189,248,0.15);
+    color: var(--accent);
+  }
+  .badge.done {
+    background: rgba(34,197,94,0.18);
+    color: #4ade80;
+  }
+  .badge.high {
+    background: rgba(245,158,11,0.18);
+    color: #fbbf24;
+  }
+  pre {
+    background: #070b16;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    overflow: auto;
+    max-height: 420px;
+    font-size: 0.84rem;
+    color: #cbd5e1;
+  }
+  .preview-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .progress-track {
+    height: 10px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 10px 0 16px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #22c55e);
+    transition: width 0.25s ease;
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    border: 1px solid var(--accent);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+</style>
+  <meta name="description" content="Use Universal Kit Studio free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/universal_kit_studio.html" />
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1 id="t-title">Universal Kit & Diagram Studio</h1>
+      <p class="subtitle" id="t-subtitle">Design project kits and diagrams and export standalone JSON or HTML.</p>
+    </div>
+    <div class="controls-row">
+      <select id="langSelect" aria-label="Language">
+        <option value="ar">Arabic (RTL)</option>
+        <option value="en">English (LTR)</option>
+        <option value="es">Español (LTR)</option>
+        <option value="fr">Français (LTR)</option>
+      </select>
+      <select id="presetSelect" aria-label="Preset">
+        <option value="web">Global Web Platform Kit</option>
+        <option value="product">Digital Product Launch Kit</option>
+        <option value="automation">Full Automation System Kit</option>
+      </select>
+      <button class="btn-ghost" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="builder" id="tab-builder" type="button">Build & Plan Mode</button>
+    <button class="tab-btn" data-tab="preview" id="tab-preview" type="button">Live Preview</button>
+    <button class="tab-btn" data-tab="export" id="tab-export" type="button">Export JSON / HTML</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label" id="l-total">Total Units</div>
+      <div class="stat-val" id="s-total">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label" id="l-done">Completed</div>
+      <div class="stat-val" id="s-done">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label" id="l-hours">Estimated Hours</div>
+      <div class="stat-val" id="s-hours">0h</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label" id="l-rate">Completion Rate</div>
+      <div class="stat-val" id="s-rate">0%</div>
+    </div>
+  </div>
+
+  <section id="view-builder" class="grid-2">
+    <div class="card">
+      <h2 id="h-add">Add New Module to Diagram</h2>
+      <div class="form-grid">
+        <input id="mTitle" type="text" placeholder="Module or stage name..." />
+        <input id="mHours" type="number" min="1" max="500" value="4" placeholder="Hours" />
+        <select id="mPriority">
+          <option value="high">High Priority</option>
+          <option value="normal" selected>Medium Priority</option>
+        </select>
+      </div>
+      <div class="controls-row">
+        <button class="btn-primary" id="btnAdd" type="button">Add Module</button>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+      <h2 id="h-list">Current Diagram Modules</h2>
+      <div id="moduleList" class="module-list"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="h-notes">Project Notes & Summary</h2>
+      <label for="projectName" id="l-pname" style="display:block;font-size:0.85rem;color:var(--muted);margin-bottom:6px;">Project / Package Name</label>
+      <input id="projectName" type="text" style="width:100%;margin-bottom:12px;" value="Global Blueprint Kit" />
+      <label for="projectNotes" id="l-pnotes" style="display:block;font-size:0.85rem;color:var(--muted);margin-bottom:6px;">Goals & Quality Standards</label>
+      <textarea id="projectNotes" rows="6" style="width:100%;resize:vertical;">High speed, clean UX, and seamless browser translation.</textarea>
+    </div>
+  </section>
+
+  <section id="view-preview" class="card" style="display:none;">
+    <h2 id="p-heading">Plan Preview</h2>
+    <div class="preview-box">
+      <h3 id="p-name" style="margin:0 0 6px;"></h3>
+      <p id="p-notes" style="margin:0;color:var(--muted);"></p>
+      <div class="progress-track">
+        <div class="progress-fill" id="p-bar" style="width:0%;"></div>
+      </div>
+      <div id="p-items" class="module-list"></div>
+    </div>
+  </section>
+
+  <section id="view-export" class="card" style="display:none;">
+    <div class="controls-row" style="justify-content:space-between;margin-bottom:12px;">
+      <h2 style="margin:0;" id="e-heading">Export Diagram Data</h2>
+      <div class="controls-row">
+        <button class="btn-success" id="btnCopyJson" type="button">Copy JSON</button>
+        <button class="btn-primary" id="btnDownloadHtml" type="button">Download HTML Report</button>
+      </div>
+    </div>
+    <pre id="jsonOutput"></pre>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const I18N = {
+    ar: {
+      dir: "rtl",
+      title: "Universal Kit & Diagram Studio",
+      subtitle: "Design project kits and diagrams and export standalone JSON or HTML.",
+      tabBuilder: "Build & Plan Mode",
+      tabPreview: "Live Preview",
+      tabExport: "Export JSON / HTML",
+      total: "Total Units",
+      done: "Completed",
+      hours: "Estimated Hours",
+      rate: "Completion Rate",
+      addHeading: "Add New Module to Diagram",
+      titlePh: "Module or stage name...",
+      addBtn: "Add Module",
+      listHeading: "Current Diagram Modules",
+      notesHeading: "Project Notes & Summary",
+      pnameLabel: "Project / Package Name",
+      pnotesLabel: "Goals & Quality Standards",
+      resetBtn: "Reset",
+      copyJson: "Copy JSON",
+      downloadHtml: "Download HTML Report",
+      toggleDone: "Toggle Status",
+      deleteItem: "Delete",
+      copied: "Copied successfully",
+      downloaded: "HTML file downloaded"
+    },
+    en: {
+      dir: "ltr",
+      title: "Universal Blueprint & Kit Studio",
+      subtitle: "Design project structures, workflows, and systems in any language and export JSON or standalone HTML.",
+      tabBuilder: "Builder & Blueprint",
+      tabPreview: "Live Preview",
+      tabExport: "Export JSON / HTML",
+      total: "Total Modules",
+      done: "Completed",
+      hours: "Estimated Hours",
+      rate: "Completion Rate",
+      addHeading: "Add Module to Blueprint",
+      titlePh: "Module or milestone name...",
+      addBtn: "Add Module",
+      listHeading: "Current Blueprint Modules",
+      notesHeading: "Project Scope & Notes",
+      pnameLabel: "Project / Kit Name",
+      pnotesLabel: "Goals & Quality Standards",
+      resetBtn: "Reset",
+      copyJson: "Copy JSON",
+      downloadHtml: "Download HTML Report",
+      toggleDone: "Toggle Status",
+      deleteItem: "Delete",
+      copied: "Copied to clipboard",
+      downloaded: "HTML report downloaded"
+    },
+    es: {
+      dir: "ltr",
+      title: "Estudio Universal de Planos y Kits",
+      subtitle: "Diseña estructuras de proyectos y flujos en cualquier idioma y exporta JSON o HTML independiente.",
+      tabBuilder: "Constructor",
+      tabPreview: "Vista Previa",
+      tabExport: "Exportar JSON / HTML",
+      total: "Módulos Totales",
+      done: "Completados",
+      hours: "Horas Estimadas",
+      rate: "Avance",
+      addHeading: "Agregar Módulo",
+      titlePh: "Nombre del módulo o etapa...",
+      addBtn: "Agregar",
+      listHeading: "Módulos Actuales",
+      notesHeading: "Notas del Proyecto",
+      pnameLabel: "Nombre del Proyecto",
+      pnotesLabel: "Objetivos y Estándares",
+      resetBtn: "Reiniciar",
+      copyJson: "Copiar JSON",
+      downloadHtml: "Descargar HTML",
+      toggleDone: "Cambiar Estado",
+      deleteItem: "Eliminar",
+      copied: "Copiado",
+      downloaded: "HTML descargado"
+    },
+    fr: {
+      dir: "ltr",
+      title: "Studio Universel de Plans et Kits",
+      subtitle: "Concevez des structures de projets et workflows dans n'importe quelle langue avec export JSON ou HTML.",
+      tabBuilder: "Constructeur",
+      tabPreview: "Aperçu Direct",
+      tabExport: "Exporter JSON / HTML",
+      total: "Modules Totaux",
+      done: "Terminés",
+      hours: "Heures Estimées",
+      rate: "Progression",
+      addHeading: "Ajouter un Module",
+      titlePh: "Nom du module ou étape...",
+      addBtn: "Ajouter",
+      listHeading: "Modules Actuels",
+      notesHeading: "Notes du Projet",
+      pnameLabel: "Nom du Projet",
+      pnotesLabel: "Objectifs et Qualité",
+      resetBtn: "Réinitialiser",
+      copyJson: "Copier JSON",
+      downloadHtml: "Télécharger HTML",
+      toggleDone: "Changer État",
+      deleteItem: "Supprimer",
+      copied: "Copié",
+      downloaded: "HTML téléchargé"
+    }
+  };
+
+  const PRESETS = {
+    web: {
+      name: "Global Web Hub Blueprint",
+      notes: "Fast static delivery, clean SEO structure, multi-language support, and mobile-first layout.",
+      items: [
+        { id: 1, title: "Core Architecture & Routing", hours: 5, priority: "high", done: true },
+        { id: 2, title: "Multi-Language UI & RTL/LTR", hours: 4, priority: "high", done: false },
+        { id: 3, title: "Performance & Caching Audit", hours: 3, priority: "normal", done: false }
+      ]
+    },
+    product: {
+      name: "Digital Product Launch Kit",
+      notes: "Clear value proposition, onboarding checklist, documentation, and release verification.",
+      items: [
+        { id: 1, title: "Landing Structure & Messaging", hours: 4, priority: "high", done: true },
+        { id: 2, title: "Interactive Demo & Assets", hours: 6, priority: "high", done: false },
+        { id: 3, title: "Release QA Checklist", hours: 3, priority: "normal", done: false }
+      ]
+    },
+    automation: {
+      name: "Workflow Automation Blueprint",
+      notes: "Deterministic scripts, dry-run validation, error handling, and clean output logs.",
+      items: [
+        { id: 1, title: "Input Schema & Validation", hours: 3, priority: "high", done: true },
+        { id: 2, title: "Core Pipeline & Retry Logic", hours: 5, priority: "high", done: false },
+        { id: 3, title: "Verification & Report Export", hours: 2, priority: "normal", done: false }
+      ]
+    }
+  };
+
+  const STORAGE_KEY = "universal_kit_studio_state_v1";
+
+  let state = {
+    lang: "ar",
+    preset: "web",
+    projectName: PRESETS.web.name,
+    projectNotes: PRESETS.web.notes,
+    items: structuredClone(PRESETS.web.items)
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items)) {
+          state = Object.assign({}, state, parsed);
+        }
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function applyLang() {
+    const d = I18N[state.lang] || I18N.ar;
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = d.dir;
+    document.getElementById("t-title").textContent = d.title;
+    document.getElementById("t-subtitle").textContent = d.subtitle;
+    document.getElementById("tab-builder").textContent = d.tabBuilder;
+    document.getElementById("tab-preview").textContent = d.tabPreview;
+    document.getElementById("tab-export").textContent = d.tabExport;
+    document.getElementById("l-total").textContent = d.total;
+    document.getElementById("l-done").textContent = d.done;
+    document.getElementById("l-hours").textContent = d.hours;
+    document.getElementById("l-rate").textContent = d.rate;
+    document.getElementById("h-add").textContent = d.addHeading;
+    document.getElementById("mTitle").placeholder = d.titlePh;
+    document.getElementById("btnAdd").textContent = d.addBtn;
+    document.getElementById("h-list").textContent = d.listHeading;
+    document.getElementById("h-notes").textContent = d.notesHeading;
+    document.getElementById("l-pname").textContent = d.pnameLabel;
+    document.getElementById("l-pnotes").textContent = d.pnotesLabel;
+    document.getElementById("btnReset").textContent = d.resetBtn;
+    document.getElementById("btnCopyJson").textContent = d.copyJson;
+    document.getElementById("btnDownloadHtml").textContent = d.downloadHtml;
+  }
+
+  function render() {
+    applyLang();
+    document.getElementById("langSelect").value = state.lang;
+    document.getElementById("presetSelect").value = state.preset;
+    document.getElementById("projectName").value = state.projectName;
+    document.getElementById("projectNotes").value = state.projectNotes;
+
+    const total = state.items.length;
+    const doneCount = state.items.filter(i => i.done).length;
+    const hoursSum = state.items.reduce((acc, i) => acc + (Number(i.hours) || 0), 0);
+    const rate = total ? Math.round((doneCount / total) * 100) : 0;
+
+    document.getElementById("s-total").textContent = total;
+    document.getElementById("s-done").textContent = doneCount;
+    document.getElementById("s-hours").textContent = hoursSum + "h";
+    document.getElementById("s-rate").textContent = rate + "%";
+
+    const d = I18N[state.lang] || I18N.ar;
+    const listEl = document.getElementById("moduleList");
+    listEl.innerHTML = "";
+
+    state.items.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "module-item";
+
+      const left = document.createElement("div");
+      const title = document.createElement("div");
+      title.className = "module-title";
+      title.textContent = item.title;
+      const meta = document.createElement("div");
+      meta.className = "module-meta";
+      meta.textContent = `${item.hours}h · ${item.priority}`;
+      left.append(title, meta);
+
+      const right = document.createElement("div");
+      right.className = "controls-row";
+
+      const badge = document.createElement("span");
+      badge.className = "badge " + (item.done ? "done" : (item.priority === "high" ? "high" : ""));
+      badge.textContent = item.done ? "✓" : item.priority;
+
+      const btnToggle = document.createElement("button");
+      btnToggle.type = "button";
+      btnToggle.textContent = d.toggleDone;
+      btnToggle.addEventListener("click", () => {
+        item.done = !item.done;
+        saveState();
+        render();
+      });
+
+      const btnDel = document.createElement("button");
+      btnDel.type = "button";
+      btnDel.textContent = d.deleteItem;
+      btnDel.addEventListener("click", () => {
+        state.items = state.items.filter(x => x.id !== item.id);
+        saveState();
+        render();
+      });
+
+      right.append(badge, btnToggle, btnDel);
+      row.append(left, right);
+      listEl.appendChild(row);
+    });
+
+    document.getElementById("p-name").textContent = state.projectName;
+    document.getElementById("p-notes").textContent = state.projectNotes;
+    document.getElementById("p-bar").style.width = rate + "%";
+    const pItems = document.getElementById("p-items");
+    pItems.innerHTML = "";
+    state.items.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "module-item";
+      div.textContent = `${item.done ? "[DONE]" : "[TODO]"} ${item.title} (${item.hours}h)`;
+      pItems.appendChild(div);
+    });
+
+    document.getElementById("jsonOutput").textContent = JSON.stringify({
+      projectName: state.projectName,
+      projectNotes: state.projectNotes,
+      completionRate: rate + "%",
+      estimatedHours: hoursSum,
+      items: state.items
+    }, null, 2);
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const tab = btn.dataset.tab;
+      document.getElementById("view-builder").style.display = tab === "builder" ? "grid" : "none";
+      document.getElementById("view-preview").style.display = tab === "preview" ? "block" : "none";
+      document.getElementById("view-export").style.display = tab === "export" ? "block" : "none";
+    });
+  });
+
+  document.getElementById("langSelect").addEventListener("change", e => {
+    state.lang = e.target.value;
+    saveState();
+    render();
+  });
+
+  document.getElementById("presetSelect").addEventListener("change", e => {
+    const p = PRESETS[e.target.value];
+    if (p) {
+      state.preset = e.target.value;
+      state.projectName = p.name;
+      state.projectNotes = p.notes;
+      state.items = structuredClone(p.items);
+      saveState();
+      render();
+    }
+  });
+
+  document.getElementById("btnAdd").addEventListener("click", () => {
+    const inp = document.getElementById("mTitle");
+    const hrs = document.getElementById("mHours");
+    const prio = document.getElementById("mPriority");
+    const val = inp.value.trim();
+    if (!val) return;
+    state.items.push({
+      id: Date.now(),
+      title: val,
+      hours: Math.max(1, Number(hrs.value) || 1),
+      priority: prio.value,
+      done: false
+    });
+    inp.value = "";
+    saveState();
+    render();
+  });
+
+  document.getElementById("projectName").addEventListener("input", e => {
+    state.projectName = e.target.value;
+    saveState();
+    render();
+  });
+
+  document.getElementById("projectNotes").addEventListener("input", e => {
+    state.projectNotes = e.target.value;
+    saveState();
+    render();
+  });
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY);
+    const p = PRESETS.web;
+    state = {
+      lang: "ar",
+      preset: "web",
+      projectName: p.name,
+      projectNotes: p.notes,
+      items: structuredClone(p.items)
+    };
+    render();
+  });
+
+  document.getElementById("btnCopyJson").addEventListener("click", () => {
+    const txt = document.getElementById("jsonOutput").textContent;
+    navigator.clipboard?.writeText(txt).catch(() => {});
+    showToast((I18N[state.lang] || I18N.ar).copied);
+  });
+
+  document.getElementById("btnDownloadHtml").addEventListener("click", () => {
+    const payload = document.getElementById("jsonOutput").textContent;
+    const doc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Blueprint Export</title></head><body><pre>${payload.replace(/</g, "&lt;")}</pre></body></html>`;
+    const blob = new Blob([doc], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "blueprint_report.html";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast((I18N[state.lang] || I18N.ar).downloaded);
+  });
+
+  loadState();
+  render();
+})();
+</script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Universal Kit Studio runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Universal Kit Studio?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Universal Kit Studio free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="us_everyday_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">US Everyday Tip, Sales Tax & Paycheck Calculator</a>
+    <a href="video_subtitle_studio.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Multi-Language Video Subtitle Studio</a>
+    <a href="web_launch_config_builder.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Web Launch Config Builder</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Universal Kit Studio",
+    "description":  "Universal Kit Studio runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/universal_kit_studio.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
+

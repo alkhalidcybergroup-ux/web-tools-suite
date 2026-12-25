@@ -1,0 +1,425 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>Bug & Incident Tracker</title>
+  <meta name="description" content="Fast local tracker for bugs and operational incidents with TXT, CSV, and JSON export." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/incident_bug_tracker_log.html" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(17, 25, 46, 0.88);
+      --border: rgba(148, 163, 184, 0.18);
+      --accent: #6366f1;
+      --accent2: #06b6d4;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(99,102,241,0.18), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(6,182,212,0.15), transparent 40%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 18px 60px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(17, 25, 46, 0.92);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: #818cf8; }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: 0; color: #fff; }
+    .btn.danger { border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    .hero, .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3.6vw, 32px);
+      background: linear-gradient(90deg, #fff, #a5b4fc, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(6, 182, 212, 0.14);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #67e8f9; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi {
+      background: rgba(7, 11, 20, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 20px; font-weight: 800; color: #fff; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .p-high { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .p-med { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .p-low { background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+    .s-open { background: rgba(239,68,68,0.15); color: #fca5a5; }
+    .s-prog { background: rgba(56,189,248,0.16); color: #7dd3fc; }
+    .s-done { background: rgba(34,197,94,0.16); color: #86efac; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: right; vertical-align: top; }
+    th { color: #a5b4fc; font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid #38bdf8; color: #f8fafc;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; display: none; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="btn" href="../index.html">← Back to Main Hub</a>
+      <span class="badge">100% Local • Local Bug & Incident Log</span>
+    </div>
+
+    <section class="hero">
+      <h1>Bug & Incident Tracker Log</h1>
+      <p class="sub">Log bugs and incidents with priority, status, root cause, and resolution steps locally.</p>
+    </section>
+
+    <section class="panel">
+      <div class="grid-3">
+        <div>
+          <label for="bugTitle">Bug or Issue Title</label>
+          <input id="bugTitle" type="text" placeholder="e.g. CSV export fails with commas" />
+        </div>
+        <div>
+          <label for="bugSeverity">Priority</label>
+          <select id="bugSeverity">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+        <div>
+          <label for="bugStatus">Status</label>
+          <select id="bugStatus">
+            <option value="Open" selected>Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="bugCause">Root Cause / Short Description</label>
+          <textarea id="bugCause" rows="2" placeholder="Where the error occurs and its likely cause..."></textarea>
+        </div>
+        <div>
+          <label for="bugFix">Fix Step or Required Action</label>
+          <textarea id="bugFix" rows="2" placeholder="How it will be fixed or verified..."></textarea>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn primary" type="button" onclick="addBug()">Add to Log</button>
+        <button class="btn" type="button" onclick="copySummary()">Copy Log Summary</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Total Items</div>
+          <div class="kpi-val" id="kTotal">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Open / In Progress</div>
+          <div class="kpi-val" id="kOpen">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">High Priority</div>
+          <div class="kpi-val" id="kHigh">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Resolved</div>
+          <div class="kpi-val" id="kDone">0</div>
+        </div>
+      </div>
+
+      <div class="topbar" style="margin-bottom:10px;">
+        <div class="toolbar" style="flex:1; min-width:240px;">
+          <input id="filterText" type="text" placeholder="Search title, cause, or fix..." oninput="renderBugs()" style="max-width:280px;" />
+          <select id="filterStatus" onchange="renderBugs()" style="max-width:180px;">
+            <option value="ALL">All Statuses</option>
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+        </div>
+        <div class="toolbar">
+          <button class="btn" type="button" onclick="exportTxt()">Export TXT</button>
+          <button class="btn" type="button" onclick="exportCsv()">Export CSV</button>
+          <button class="btn" type="button" onclick="exportJson()">Export JSON</button>
+          <button class="btn danger" type="button" onclick="clearBugs()">Clear Log</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Title & Cause</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Resolution Step</th>
+              <th>Time</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="bugsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const KEY = "incident_bug_tracker_v1";
+    let bugs = [];
+
+    function notify(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._bt);
+      window._bt = setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function addBug() {
+      const title = (document.getElementById("bugTitle").value || "").trim();
+      if (!title) { notify("Enter an issue title first"); return; }
+      const severity = document.getElementById("bugSeverity").value;
+      const status = document.getElementById("bugStatus").value;
+      const cause = (document.getElementById("bugCause").value || "").trim();
+      const fix = (document.getElementById("bugFix").value || "").trim();
+
+      bugs.unshift({
+        id: Date.now(),
+        title,
+        severity,
+        status,
+        cause,
+        fix,
+        time: new Date().toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })
+      });
+      localStorage.setItem(KEY, JSON.stringify(bugs));
+      document.getElementById("bugTitle").value = "";
+      document.getElementById("bugCause").value = "";
+      document.getElementById("bugFix").value = "";
+      renderBugs();
+      notify("Item added to local log");
+    }
+
+    function cycleStatus(id) {
+      const order = ["Open", "In Progress", "Resolved"];
+      bugs = bugs.map(b => {
+        if (b.id !== id) return b;
+        const next = order[(order.indexOf(b.status) + 1) % order.length];
+        return { ...b, status: next };
+      });
+      localStorage.setItem(KEY, JSON.stringify(bugs));
+      renderBugs();
+    }
+
+    function deleteBug(id) {
+      bugs = bugs.filter(b => b.id !== id);
+      localStorage.setItem(KEY, JSON.stringify(bugs));
+      renderBugs();
+    }
+
+    function clearBugs() {
+      bugs = [];
+      localStorage.removeItem(KEY);
+      renderBugs();
+      notify("Bug log cleared");
+    }
+
+    function renderBugs() {
+      const q = (document.getElementById("filterText").value || "").trim().toLowerCase();
+      const st = document.getElementById("filterStatus").value;
+
+      document.getElementById("kTotal").textContent = bugs.length;
+      document.getElementById("kOpen").textContent = bugs.filter(b => b.status !== "Resolved").length;
+      document.getElementById("kHigh").textContent = bugs.filter(b => b.severity === "High").length;
+      document.getElementById("kDone").textContent = bugs.filter(b => b.status === "Resolved").length;
+
+      const filtered = bugs.filter(b => {
+        const matchSt = st === "ALL" || b.status === st;
+        const hay = `${b.title} ${b.cause} ${b.fix}`.toLowerCase();
+        const matchQ = !q || hay.includes(q);
+        return matchSt && matchQ;
+      });
+
+      const body = document.getElementById("bugsBody");
+      if (!filtered.length) {
+        body.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8;">No matching entries yet. Add a new bug or incident above.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = filtered.map(b => {
+        const pCls = b.severity === "High" ? "p-high" : (b.severity === "Medium" ? "p-med" : "p-low");
+        const sCls = b.status === "Resolved" ? "s-done" : (b.status === "In Progress" ? "s-prog" : "s-open");
+        return `
+          <tr>
+            <td><strong>${escapeHtml(b.title)}</strong>${b.cause ? `<div style="color:#94a3b8; font-size:12px; margin-top:4px;">${escapeHtml(b.cause)}</div>` : ""}</td>
+            <td><span class="pill ${pCls}">${escapeHtml(b.severity)}</span></td>
+            <td><span class="pill ${sCls}">${escapeHtml(b.status)}</span></td>
+            <td>${escapeHtml(b.fix || "-")}</td>
+            <td style="white-space:nowrap; color:#94a3b8;">${escapeHtml(b.time)}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn" style="padding:4px 9px; font-size:12px;" onclick="cycleStatus(${b.id})">Change Status</button>
+              <button class="btn danger" style="padding:4px 9px; font-size:12px;" onclick="deleteBug(${b.id})">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function buildText() {
+      let out = "Bug & Incident Log Report\n=======================================\n";
+      bugs.forEach((b, i) => {
+        out += `${i + 1}. [${b.status} | ${b.severity}] ${b.title} (${b.time})\n   Cause: ${b.cause || "-"}\n   Fix: ${b.fix || "-"}\n`;
+      });
+      return out;
+    }
+
+    function copySummary() {
+      navigator.clipboard.writeText(buildText());
+      notify("Log summary copied");
+    }
+
+    function dl(content, name, mime) {
+      const blob = new Blob(["\uFEFF" + content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+    }
+
+    function exportTxt() { dl(buildText(), "bug_incident_log.txt", "text/plain;charset=utf-8"); }
+    function exportJson() { dl(JSON.stringify(bugs, null, 2), "bug_incident_log.json", "application/json;charset=utf-8"); }
+    function exportCsv() {
+      let csv = "Time,Title,Severity,Status,Cause,Fix\n";
+      bugs.forEach(b => {
+        const q = v => `"${String(v || "").replace(/"/g, '""')}"`;
+        csv += `${q(b.time)},${q(b.title)},${q(b.severity)},${q(b.status)},${q(b.cause)},${q(b.fix)}\n`;
+      });
+      dl(csv, "bug_incident_log.csv", "text/csv;charset=utf-8");
+    }
+
+    try { bugs = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch { bugs = []; }
+    renderBugs();
+  </script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Bug & Incident Tracker runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Bug & Incident Tracker?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Bug & Incident Tracker free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="invoice_generator.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Quick Invoice Generator</a>
+    <a href="json_api_tester.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">JSON Formatter & API Request Tester</a>
+    <a href="json_base64.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">JSON & Base64 Tool</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Bug \u0026 Incident Tracker",
+    "description":  "Bug \u0026 Incident Tracker runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/incident_bug_tracker_log.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+
+

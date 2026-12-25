@@ -1,0 +1,309 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSON & Base64 Tool</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .back-link {
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: #111827;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: rgba(16,185,129,0.24);
+      border-color: rgba(16,185,129,0.65);
+      color: #ffffff;
+    }
+    .boxes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 14px;
+    }
+    label { font-size: 0.85rem; color: #cbd5e1; display: block; margin-bottom: 6px; }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: #111827;
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    button.act {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: #111827;
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-green { background: rgba(16,185,129,0.24); border-color: rgba(16,185,129,0.65); }
+    .btn-blue { background: rgba(59,130,246,0.24); border-color: rgba(59,130,246,0.65); }
+    .status {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      color: #93c5fd;
+      line-height: 1.5;
+    }
+  </style>
+  <meta name="description" content="Use JSON &amp; Base64 Tool free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/json_base64.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <a class="back-link" href="../index.html">← Back to Hub</a>
+      <span style="font-size:0.85rem;color:#94a3b8;">Instant Local Processing (UTF-8)</span>
+    </div>
+
+    <h1 style="margin:0 0 6px 0;font-size:1.3rem;">JSON & Base64 Formatter</h1>
+    <p style="margin:0 0 16px 0;color:#94a3b8;font-size:0.92rem;">Format and validate JSON data, or encode/decode Base64 strings easily.</p>
+
+    <div class="tabs" id="mode-tabs">
+      <button type="button" class="tab-btn active" data-mode="json">JSON Formatter & Validator</button>
+      <button type="button" class="tab-btn" data-mode="base64">Base64 Encode / Decode</button>
+    </div>
+
+    <div class="boxes">
+      <div>
+        <label id="in-label">Input:</label>
+        <textarea id="jb-in" placeholder='{"tool":"qibla","ready":true}'></textarea>
+      </div>
+      <div>
+        <label id="out-label">Result:</label>
+        <textarea id="jb-out" readonly placeholder="Result will appear here..."></textarea>
+      </div>
+    </div>
+
+    <div id="json-actions" class="btn-row">
+      <button type="button" id="btn-format" class="act btn-green">Format JSON</button>
+      <button type="button" id="btn-minify" class="act btn-blue">Minify JSON</button>
+      <button type="button" id="btn-copy-jb" class="act">Copy Result</button>
+      <button type="button" id="btn-clear-jb" class="act">Clear</button>
+    </div>
+
+    <div id="b64-actions" class="btn-row" style="display:none;">
+      <button type="button" id="btn-encode" class="act btn-green">Encode to Base64</button>
+      <button type="button" id="btn-decode" class="act btn-blue">Decode Base64</button>
+      <button type="button" id="btn-copy-b64" class="act">Copy Result</button>
+      <button type="button" id="btn-clear-b64" class="act">Clear</button>
+    </div>
+
+    <div id="jb-status" class="status">Ready to format and convert.</div>
+  </div>
+
+  <script>
+  (function () {
+    var mode = 'json';
+    var tabsEl = document.getElementById('mode-tabs');
+    var inEl = document.getElementById('jb-in');
+    var outEl = document.getElementById('jb-out');
+    var jsonActions = document.getElementById('json-actions');
+    var b64Actions = document.getElementById('b64-actions');
+    var statusEl = document.getElementById('jb-status');
+
+    function setMode(newMode) {
+      mode = newMode;
+      tabsEl.querySelectorAll('.tab-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-mode') === mode);
+      });
+      if (mode === 'json') {
+        jsonActions.style.display = 'flex';
+        b64Actions.style.display = 'none';
+        inEl.placeholder = '{"name":"Smart Tools","count":11,"active":true}';
+        statusEl.textContent = 'JSON mode active: enter JSON to format or validate.';
+      } else {
+        jsonActions.style.display = 'none';
+        b64Actions.style.display = 'flex';
+        inEl.placeholder = 'Type text here...';
+        statusEl.textContent = 'Base64 mode active: supports full UTF-8 characters.';
+      }
+      outEl.value = '';
+    }
+
+    function encodeUtf8Base64(str) {
+      var bytes = new TextEncoder().encode(str);
+      var bin = '';
+      for (var i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
+    function decodeUtf8Base64(b64) {
+      var bin = atob(b64.trim());
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    document.getElementById('btn-format').addEventListener('click', function () {
+      try {
+        var parsed = JSON.parse(inEl.value);
+        outEl.value = JSON.stringify(parsed, null, 2);
+        statusEl.textContent = 'Valid JSON formatted successfully.';
+      } catch (e) {
+        outEl.value = '';
+        statusEl.textContent = 'JSON Syntax Error: ' + e.message;
+      }
+    });
+
+    document.getElementById('btn-minify').addEventListener('click', function () {
+      try {
+        var parsed = JSON.parse(inEl.value);
+        outEl.value = JSON.stringify(parsed);
+        statusEl.textContent = 'JSON minified successfully.';
+      } catch (e) {
+        outEl.value = '';
+        statusEl.textContent = 'JSON Syntax Error: ' + e.message;
+      }
+    });
+
+    document.getElementById('btn-encode').addEventListener('click', function () {
+      try {
+        outEl.value = encodeUtf8Base64(inEl.value);
+        statusEl.textContent = 'Encoded to Base64 successfully.';
+      } catch (e) {
+        statusEl.textContent = 'Encoding failed: ' + e.message;
+      }
+    });
+
+    document.getElementById('btn-decode').addEventListener('click', function () {
+      try {
+        outEl.value = decodeUtf8Base64(inEl.value);
+        statusEl.textContent = 'Decoded from Base64 successfully.';
+      } catch (e) {
+        outEl.value = '';
+        statusEl.textContent = 'Invalid Base64 string.';
+      }
+    });
+
+    function copyOut() {
+      if (!outEl.value) return;
+      navigator.clipboard.writeText(outEl.value).then(function () {
+        statusEl.textContent = 'Result copied to clipboard.';
+      });
+    }
+
+    function clearBoth() {
+      inEl.value = '';
+      outEl.value = '';
+      statusEl.textContent = 'Cleared.';
+    }
+
+    document.getElementById('btn-copy-jb').addEventListener('click', copyOut);
+    document.getElementById('btn-copy-b64').addEventListener('click', copyOut);
+    document.getElementById('btn-clear-jb').addEventListener('click', clearBoth);
+    document.getElementById('btn-clear-b64').addEventListener('click', clearBoth);
+
+    tabsEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('.tab-btn');
+      if (btn) setMode(btn.getAttribute('data-mode'));
+    });
+
+    setMode('json');
+  })();
+  </script>
+<script src="../i18n.js"></script>
+
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">JSON & Base64 Tool runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use JSON & Base64 Tool?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is JSON & Base64 Tool free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="landing_page_builder.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Landing Page Builder</a>
+    <a href="launch_kit_system.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Business & Launch Kit System</a>
+    <a href="legal_policy_generator.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Privacy Policy & Terms Generator</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "JSON \u0026 Base64 Tool",
+    "description":  "JSON \u0026 Base64 Tool runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/json_base64.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

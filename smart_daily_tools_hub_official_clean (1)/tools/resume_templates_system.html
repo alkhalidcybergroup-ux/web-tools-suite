@@ -1,0 +1,428 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Resume & Templates System</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #111b2e;
+      --card-2: #16233b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #132544, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 20px;
+    }
+    .brand { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn, select, input, textarea {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 13px; font-size: 14px; outline: none; font-family: inherit;
+    }
+    .btn { cursor: pointer; font-weight: 700; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); border: none; color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn { padding: 10px 16px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); color: var(--muted); font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    textarea { width: 100%; min-height: 110px; resize: vertical; }
+    .cv-paper {
+      background: #ffffff; color: #0f172a; border-radius: 12px; padding: 24px;
+      line-height: 1.65; box-shadow: 0 10px 28px rgba(0,0,0,0.25);
+    }
+    .cv-paper h2 { margin: 0 0 4px; color: #0f172a; font-size: 24px; }
+    .cv-role { color: #0284c7; font-weight: 700; margin-bottom: 12px; }
+    .cv-sec { margin-top: 14px; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+    .cv-sec h4 { margin: 0 0 6px; color: #1e293b; font-size: 14px; text-transform: uppercase; }
+    .letter-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; white-space: pre-wrap; line-height: 1.8; margin-top: 12px;
+    }
+    .hidden { display: none; }
+    @media print {
+      .topbar, .tabs, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .cv-paper { box-shadow: none; border: none; padding: 0; }
+    }
+  </style>
+  <meta name="description" content="Use Smart Resume &amp; Templates System free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/resume_templates_system.html" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand" data-t="title">Smart Resume & Templates System</div>
+      <div class="actions">
+        
+        <a href="../index.html" class="btn" data-t="home">Back to Home</a>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="cv" data-t="tabCv">Resume (CV) Builder</button>
+      <button class="tab-btn" data-tab="letter" data-t="tabLetter">Cover Letter & Message Generator</button>
+      <button class="tab-btn" data-tab="templates" data-t="tabTpl">Ready Templates</button>
+    </div>
+
+    <!-- TAB 1: CV BUILDER -->
+    <div id="tab-cv">
+      <div class="grid-2">
+        <div class="card no-print">
+          <h3 data-t="cvFormTitle">Resume Details</h3>
+          <div class="form-row">
+            <div>
+              <label data-t="fullNameLbl">Full Name</label>
+              <input type="text" id="cvName" value="Sarah Al-Mansoor" />
+            </div>
+            <div>
+              <label data-t="jobTitleLbl">Job Title</label>
+              <input type="text" id="cvRole" value="Marketing & Project Management Specialist" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label data-t="contactLbl">Email / Phone / City</label>
+              <input type="text" id="cvContact" value="name@domain.com | +971 50 000 0000 | Riyadh / Dubai / Remote" />
+            </div>
+          </div>
+          <div>
+            <label data-t="summaryLbl">Professional Summary</label>
+            <textarea id="cvSummary">Web tools and automation developer focused on fast, reliable, and scalable browser utilities.</textarea>
+          </div>
+          <div style="margin-top:10px;">
+            <label data-t="expLbl">Experience & Projects</label>
+            <textarea id="cvExp">- Build integrated local web tools and systems.
+- Develop automation and data-processing scripts to boost efficiency.</textarea>
+          </div>
+          <div style="margin-top:10px;">
+            <label data-t="skillsLbl">Skills & Education</label>
+            <input type="text" id="cvSkills" value="Project Management, Digital Marketing, Content Strategy, Excel, Communication" />
+          </div>
+          <div class="actions" style="margin-top:14px;">
+            <button id="printCvBtn" class="btn btn-primary" type="button" data-t="printCvBtn">Print / Save Resume as PDF</button>
+            <button id="saveCvBtn" class="btn btn-success" type="button" data-t="saveBtn">Save Locally</button>
+          </div>
+        </div>
+
+        <div class="cv-paper" id="cvPreview">
+          <h2 id="pName">Sarah Al-Mansoor</h2>
+          <div class="cv-role" id="pRole">Marketing & Project Management Specialist</div>
+          <div id="pContact" style="font-size:13px;color:#475569;"></div>
+          <div class="cv-sec">
+            <h4 data-t="summaryLbl">Professional Summary</h4>
+            <p id="pSummary" style="margin:0;font-size:14px;"></p>
+          </div>
+          <div class="cv-sec">
+            <h4 data-t="expLbl">Experience & Projects</h4>
+            <pre id="pExp" style="margin:0;white-space:pre-wrap;font-family:inherit;font-size:14px;"></pre>
+          </div>
+          <div class="cv-sec">
+            <h4 data-t="skillsLbl">Skills & Education</h4>
+            <p id="pSkills" style="margin:0;font-size:14px;"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: COVER LETTER -->
+    <div id="tab-letter" class="hidden">
+      <div class="card">
+        <h3 data-t="letterTitle">Cover Letter & Formal Correspondence Generator</h3>
+        <div class="form-row">
+          <div>
+            <label data-t="candNameLbl">Your Name</label>
+            <input type="text" id="lName" value="Sarah Al-Mansoor" />
+          </div>
+          <div>
+            <label data-t="targetRoleLbl">Target Job Title</label>
+            <input type="text" id="lRole" value="Marketing & Operations Specialist" />
+          </div>
+          <div>
+            <label data-t="compNameLbl">Company / Organization</label>
+            <input type="text" id="lComp" value="Modern Commerce Group" />
+          </div>
+          <div>
+            <label data-t="letterLangLbl">Letter Language</label>
+            <select id="lLang">
+              <option value="en">English</option>
+              <option value="ar">Arabic</option>
+            </select>
+          </div>
+        </div>
+        <button id="genLetterBtn" class="btn btn-primary" type="button" data-t="genLetterBtn">Generate Letter</button>
+        <button id="copyLetterBtn" class="btn btn-success" type="button" data-t="copyBtn">Copy Letter</button>
+        <div id="letterOutput" class="letter-box"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: READY TEMPLATES -->
+    <div id="tab-templates" class="hidden">
+      <div class="card">
+        <h3 data-t="tplTitle">Ready-to-Use Templates</h3>
+        <div class="form-row">
+          <div>
+            <label data-t="chooseTplLbl">Select Template</label>
+            <select id="tplSelect">
+              <option value="meeting" data-t="tplMeeting">Meeting Minutes / Summary</option>
+              <option value="proposal" data-t="tplProposal">Service Proposal / Project Request</option>
+              <option value="leave" data-t="tplLeave">Leave / Time-Off Request</option>
+            </select>
+          </div>
+        </div>
+        <button id="copyTplBtn" class="btn btn-success" type="button" data-t="copyBtn">Copy Template</button>
+        <div id="tplOutput" class="letter-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const KEY = 'smart_resume_system_v1';
+    const STRINGS = {
+      ar: {
+        title: 'Smart Resume & Templates System',
+        home: 'Back to Home',
+        tabCv: 'Resume (CV) Builder',
+        tabLetter: 'Cover Letter & Message Generator',
+        tabTpl: 'Ready Templates',
+        cvFormTitle: 'Resume Details',
+        fullNameLbl: 'Full Name',
+        jobTitleLbl: 'Job Title',
+        contactLbl: 'Email / Phone / City',
+        summaryLbl: 'Professional Summary',
+        expLbl: 'Experience & Projects',
+        skillsLbl: 'Skills & Education',
+        printCvBtn: 'Print / Save Resume as PDF',
+        saveBtn: 'Save Locally',
+        letterTitle: 'Cover Letter & Formal Correspondence Generator',
+        candNameLbl: 'Your Name',
+        targetRoleLbl: 'Target Job Title',
+        compNameLbl: 'Company / Organization',
+        letterLangLbl: 'Letter Language',
+        genLetterBtn: 'Generate Letter',
+        copyBtn: 'Copy Text',
+        tplTitle: 'Ready-to-Use Templates',
+        chooseTplLbl: 'Select Template',
+        tplMeeting: 'Meeting Minutes / Summary',
+        tplProposal: 'Service Proposal / Project Request',
+        tplLeave: 'Leave / Time-Off Request'
+      },
+      en: {
+        title: 'Smart Resume, Cover Letter & Templates Hub',
+        home: 'Back to Home',
+        tabCv: 'Resume / CV Builder',
+        tabLetter: 'Cover Letter & Formal Messages',
+        tabTpl: 'Ready-to-Use Templates',
+        cvFormTitle: 'Resume Details',
+        fullNameLbl: 'Full Name',
+        jobTitleLbl: 'Job Title',
+        contactLbl: 'Email / Phone / Location',
+        summaryLbl: 'Professional Summary',
+        expLbl: 'Experience & Projects',
+        skillsLbl: 'Skills & Education',
+        printCvBtn: 'Print / Save CV as PDF',
+        saveBtn: 'Save Locally',
+        letterTitle: 'Cover Letter & Formal Message Generator',
+        candNameLbl: 'Your Name',
+        targetRoleLbl: 'Target Role',
+        compNameLbl: 'Company / Organization',
+        letterLangLbl: 'Letter Language',
+        genLetterBtn: 'Generate Letter',
+        copyBtn: 'Copy Text',
+        tplTitle: 'Ready-to-Use Business & Daily Templates',
+        chooseTplLbl: 'Select Template',
+        tplMeeting: 'Meeting Notes / Work Summary',
+        tplProposal: 'Service Proposal / Project Scope',
+        tplLeave: 'Formal Leave / Time-Off Request'
+      }
+    };
+
+    const TEMPLATES = {
+      meeting: `Meeting Summary\nDate: ${new Date().toISOString().slice(0,10)}\nAttendees: ...\nKey Decisions:\n1. ...\n2. ...\nNext Action Items:\n- [ ] Task 1 (Owner / Due Date)\n- [ ] Task 2 (Owner / Due Date)`,
+      proposal: `Service Proposal\nScope of Work:\n- Deliverables:\n- Timeline:\n- Terms & Payment:\nPlease confirm requirements so we can start immediately.`,
+      leave: `Formal Leave Request\nDear Manager,\nI would like to request leave starting from [Start Date] to [End Date] and will ensure all pending tasks are handed over smoothly.\nBest regards,`
+    };
+
+    let lang = localStorage.getItem('smart_hub_lang') || 'ar';
+
+    function syncCv() {
+      document.getElementById('pName').textContent = document.getElementById('cvName').value;
+      document.getElementById('pRole').textContent = document.getElementById('cvRole').value;
+      document.getElementById('pContact').textContent = document.getElementById('cvContact').value;
+      document.getElementById('pSummary').textContent = document.getElementById('cvSummary').value;
+      document.getElementById('pExp').textContent = document.getElementById('cvExp').value;
+      document.getElementById('pSkills').textContent = document.getElementById('cvSkills').value;
+    }
+
+    function genLetter() {
+      const name = document.getElementById('lName').value || 'Candidate';
+      const role = document.getElementById('lRole').value || 'Specialist';
+      const comp = document.getElementById('lComp').value || 'Company';
+      const lLang = document.getElementById('lLang').value;
+
+      if (lLang === 'ar') {
+        document.getElementById('letterOutput').textContent =
+`Dear ${comp} Team,
+
+I am applying for the (${role}) position, bringing practical experience in delivering reliable, high-quality solutions.
+
+I would be glad to share additional details or schedule an interview at your convenience.
+
+Sincerely,
+${name}`;
+      } else {
+        document.getElementById('letterOutput').textContent =
+`Dear Hiring Team at ${comp},
+
+I am writing to express my strong interest in the ${role} position. I bring practical experience delivering reliable, structured solutions and focusing on clear execution and measurable results.
+
+Thank you for your time and consideration. I welcome the opportunity to discuss how I can contribute to ${comp}.
+
+Sincerely,
+${name}`;
+      }
+    }
+
+    function renderTemplate() {
+      const key = document.getElementById('tplSelect').value;
+      document.getElementById('tplOutput').textContent = TEMPLATES[key] || '';
+    }
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+      localStorage.setItem('smart_hub_lang', lang);
+      document.querySelectorAll('[data-t]').forEach(el => {
+        const k = el.getAttribute('data-t');
+        if (STRINGS[lang][k]) el.textContent = STRINGS[lang][k];
+      });
+    }
+
+    document.getElementById('langToggle').onclick = () => {
+      lang = lang === 'ar' ? 'en' : 'ar';
+      applyLang();
+    };
+
+    ['cvName', 'cvRole', 'cvContact', 'cvSummary', 'cvExp', 'cvSkills'].forEach(id => {
+      document.getElementById(id).addEventListener('input', syncCv);
+    });
+
+    document.getElementById('saveCvBtn').onclick = () => {
+      localStorage.setItem(KEY, JSON.stringify({
+        name: document.getElementById('cvName').value,
+        role: document.getElementById('cvRole').value,
+        contact: document.getElementById('cvContact').value,
+        summary: document.getElementById('cvSummary').value,
+        exp: document.getElementById('cvExp').value,
+        skills: document.getElementById('cvSkills').value
+      }));
+    };
+
+    document.getElementById('printCvBtn').onclick = () => window.print();
+    document.getElementById('genLetterBtn').onclick = genLetter;
+    document.getElementById('copyLetterBtn').onclick = () => {
+      navigator.clipboard && navigator.clipboard.writeText(document.getElementById('letterOutput').textContent);
+    };
+
+    document.getElementById('tplSelect').onchange = renderTemplate;
+    document.getElementById('copyTplBtn').onclick = () => {
+      navigator.clipboard && navigator.clipboard.writeText(document.getElementById('tplOutput').textContent);
+    };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = btn.getAttribute('data-tab');
+        ['cv', 'letter', 'templates'].forEach(id => {
+          document.getElementById('tab-' + id).classList.toggle('hidden', id !== t);
+        });
+      };
+    });
+
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved) {
+      if (saved.name) document.getElementById('cvName').value = saved.name;
+      if (saved.role) document.getElementById('cvRole').value = saved.role;
+      if (saved.contact) document.getElementById('cvContact').value = saved.contact;
+      if (saved.summary) document.getElementById('cvSummary').value = saved.summary;
+      if (saved.exp) document.getElementById('cvExp').value = saved.exp;
+      if (saved.skills) document.getElementById('cvSkills').value = saved.skills;
+    }
+
+    applyLang();
+    syncCv();
+    genLetter();
+    renderTemplate();
+  })();
+  </script>
+
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Smart Resume & Templates System runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use Smart Resume & Templates System?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is Smart Resume & Templates System free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="social_card_designer.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Social Card & Thumbnail Studio</a>
+    <a href="text_diff_comparator.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Text & Code Diff Studio</a>
+    <a href="unit_converter.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Universal Unit Converter</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "Smart Resume \u0026 Templates System",
+    "description":  "Smart Resume \u0026 Templates System runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/resume_templates_system.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+

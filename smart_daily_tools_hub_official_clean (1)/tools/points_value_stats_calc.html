@@ -1,0 +1,351 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>Points & Stats Calc</title>
+  <meta name="description" content="Local tool to compare reward points vs. cash, calculate point value, mean, and standard deviation." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/points_value_stats_calc.html" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(17, 25, 46, 0.88);
+      --border: rgba(148, 163, 184, 0.18);
+      --accent: #6366f1;
+      --accent2: #06b6d4;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(99,102,241,0.18), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(6,182,212,0.15), transparent 40%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 18px 60px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(17, 25, 46, 0.92);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: #818cf8; }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: 0; color: #fff; }
+    .hero, .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3.6vw, 32px);
+      background: linear-gradient(90deg, #fff, #a5b4fc, #67e8f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(6, 182, 212, 0.14);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea.nums { font-family: Consolas, Monaco, monospace; direction: ltr; text-align: left; min-height: 86px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-top: 12px; }
+    .kpi {
+      background: rgba(7, 11, 20, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 19px; font-weight: 800; color: #fff; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid #38bdf8; color: #f8fafc;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; display: none; z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="btn" href="../index.html">← Back to Main Hub</a>
+      <span class="badge">100% Local • Points Value & Stats</span>
+    </div>
+
+    <section class="hero">
+      <h1>Points Value & Stats Calc</h1>
+      <p class="sub">Compare points vs. cash, calculate point value, mean, and standard deviation locally.</p>
+    </section>
+
+    <section class="panel">
+      <strong>1. Points vs. Cash Comparison & Point Value</strong>
+      <div class="grid-4" style="margin-top:12px;">
+        <div>
+          <label for="ptsBalance">Available Points</label>
+          <input id="ptsBalance" type="number" min="0" step="100" value="15000" oninput="calcPoints()" />
+        </div>
+        <div>
+          <label for="ptsToCash">Value per 1,000 Points ($)</label>
+          <input id="ptsToCash" type="number" min="0" step="0.5" value="12" oninput="calcPoints()" />
+        </div>
+        <div>
+          <label for="itemCashPrice">Item Cash Price ($)</label>
+          <input id="itemCashPrice" type="number" min="0" step="1" value="160" oninput="calcPoints()" />
+        </div>
+        <div>
+          <label for="itemPointsReq">Points Required for Item</label>
+          <input id="itemPointsReq" type="number" min="0" step="100" value="12000" oninput="calcPoints()" />
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Value per Point</div>
+          <div class="kpi-val" id="unitPointVal">$0.0120</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Total Points Value</div>
+          <div class="kpi-val" id="totalPtsCash">$180.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Cash Value of Required Points</div>
+          <div class="kpi-val" id="reqPtsCash">$144.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Best Option & Savings</div>
+          <div class="kpi-val" id="bestOption">Points save $16.00</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <strong>2. Point Estimate, Mean & Standard Deviation</strong>
+      <div style="margin-top:12px;">
+        <label for="samplesInput">Enter numbers or values (separated by comma, space, or newline)</label>
+        <textarea id="samplesInput" class="nums" oninput="calcStats()">12, 15, 18, 14, 21, 16, 19</textarea>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Count (n)</div>
+          <div class="kpi-val" id="statCount">7</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Point Estimate / Mean</div>
+          <div class="kpi-val" id="statMean">16.4286</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Standard Deviation (SD)</div>
+          <div class="kpi-val" id="statSd">2.8211</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Min / Max</div>
+          <div class="kpi-val" id="statMinMax">12 / 21</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn primary" type="button" onclick="copyAll()">Copy Results</button>
+        <button class="btn" type="button" onclick="exportTxt()">Export TXT</button>
+        <button class="btn" type="button" onclick="exportJson()">Export JSON</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function notify(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._pt);
+      window._pt = setTimeout(() => { t.style.display = "none"; }, 2100);
+    }
+
+    function calcPoints() {
+      const bal = Math.max(0, Number(document.getElementById("ptsBalance").value) || 0);
+      const perK = Math.max(0, Number(document.getElementById("ptsToCash").value) || 0);
+      const cashPrice = Math.max(0, Number(document.getElementById("itemCashPrice").value) || 0);
+      const ptsReq = Math.max(0, Number(document.getElementById("itemPointsReq").value) || 0);
+
+      const unitVal = perK / 1000;
+      const balCash = bal * unitVal;
+      const reqCash = ptsReq * unitVal;
+      const diff = cashPrice - reqCash;
+
+      document.getElementById("unitPointVal").textContent = "$" + unitVal.toFixed(4);
+      document.getElementById("totalPtsCash").textContent = "$" + balCash.toFixed(2);
+      document.getElementById("reqPtsCash").textContent = "$" + reqCash.toFixed(2);
+
+      let optText = "Identical";
+      if (diff > 0.005) optText = `Points save $${diff.toFixed(2)}`;
+      else if (diff < -0.005) optText = `Cash saves $${Math.abs(diff).toFixed(2)}`;
+      document.getElementById("bestOption").textContent = optText;
+    }
+
+    function parseNums(raw) {
+      return (raw || "")
+        .split(/[\s,;،]+/)
+        .map(x => Number(x.trim()))
+        .filter(n => Number.isFinite(n));
+    }
+
+    function calcStats() {
+      const arr = parseNums(document.getElementById("samplesInput").value);
+      const n = arr.length;
+      if (!n) {
+        document.getElementById("statCount").textContent = "0";
+        document.getElementById("statMean").textContent = "0";
+        document.getElementById("statSd").textContent = "0";
+        document.getElementById("statMinMax").textContent = "- / -";
+        return;
+      }
+
+      const sum = arr.reduce((a, b) => a + b, 0);
+      const mean = sum / n;
+      const denom = n > 1 ? (n - 1) : 1;
+      const variance = arr.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / denom;
+      const sd = Math.sqrt(variance);
+      const minV = Math.min(...arr);
+      const maxV = Math.max(...arr);
+
+      document.getElementById("statCount").textContent = String(n);
+      document.getElementById("statMean").textContent = Number(mean.toFixed(4)).toString();
+      document.getElementById("statSd").textContent = Number(sd.toFixed(4)).toString();
+      document.getElementById("statMinMax").textContent = `${minV} / ${maxV}`;
+    }
+
+    function getSummary() {
+      return {
+        unitPointValue: document.getElementById("unitPointVal").textContent,
+        totalPointsCashValue: document.getElementById("totalPtsCash").textContent,
+        requiredPointsCashValue: document.getElementById("reqPtsCash").textContent,
+        comparisonDecision: document.getElementById("bestOption").textContent,
+        sampleCount: document.getElementById("statCount").textContent,
+        pointEstimateMean: document.getElementById("statMean").textContent,
+        standardDeviation: document.getElementById("statSd").textContent,
+        minMax: document.getElementById("statMinMax").textContent
+      };
+    }
+
+    function buildTxt() {
+      const s = getSummary();
+      return [
+        "Points Value & Statistics Report",
+        "====================================",
+        `Value per Point: ${s.unitPointValue}`,
+        `Total Points Value: ${s.totalPointsCashValue}`,
+        `Cash Value of Required Points: ${s.requiredPointsCashValue}`,
+        `Comparison: ${s.comparisonDecision}`,
+        `Sample Count: ${s.sampleCount}`,
+        `Point Estimate / Mean: ${s.pointEstimateMean}`,
+        `Standard Deviation: ${s.standardDeviation}`,
+        `Min / Max: ${s.minMax}`
+      ].join("\n");
+    }
+
+    function copyAll() {
+      navigator.clipboard.writeText(buildTxt());
+      notify("Results copied");
+    }
+
+    function dl(content, name, mime) {
+      const blob = new Blob(["\uFEFF" + content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+    }
+
+    function exportTxt() { dl(buildTxt(), "points_and_stats_report.txt", "text/plain;charset=utf-8"); }
+    function exportJson() { dl(JSON.stringify(getSummary(), null, 2), "points_and_stats_report.json", "application/json;charset=utf-8"); }
+
+    calcPoints();
+    calcStats();
+  </script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">Calculate point value, redemption comparisons, and stats directly in your browser.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I calculate real point value?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Enter points count and reward value or conversion rate to get per-point value and stats.</p>
+  </details>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Can I use it to compare reward offers or programs?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, it helps you compare real point values across options to make a smarter choice.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="fraction_ratio_quick_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Fraction & Ratio Quick Calc</a>
+    <a href="quick_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Quick Calculator</a>
+    <a href="ai_token_cost_tracker.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">AI Token Cost Tracker</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/points_value_stats_calc.html",
+    "@type":  "WebApplication",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "name":  "Points Value \u0026 Stats Calc - Points Value & Stats Calc",
+    "description":  "Calculate point value, redemption comparisons, and stats directly in your browser.",
+    "@context":  "https://schema.org",
+    "isAccessibleForFree":  true
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+
+
+

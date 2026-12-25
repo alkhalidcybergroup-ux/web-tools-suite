@@ -1,0 +1,338 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>E-Commerce Pricing & Profit Hub</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-2: #182340;
+    --text: #eef2ff;
+    --muted: #9aa7c7;
+    --accent: #38bdf8;
+    --good: #4ade80;
+    --bad: #f87171;
+    --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #132347, var(--bg) 56%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  .container { max-width: 1140px; margin: 0 auto; padding: 22px 16px 46px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 1.38rem; }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  select, input, button {
+    font-family: inherit; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); padding: 9px 12px; font-size: 0.92rem;
+  }
+  button { cursor: pointer; font-weight: 600; transition: transform 0.12s ease, opacity 0.15s ease; }
+  button:hover { opacity: 0.93; transform: translateY(-1px); }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border: none; color: #fff; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 1.08rem; }
+  .inputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 540px) { .inputs-grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; }
+  .kpi-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 540px) { .kpi-list { grid-template-columns: 1fr; } }
+  .kpi {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+  }
+  .kpi-label { font-size: 0.82rem; color: var(--muted); }
+  .kpi-val { font-size: 1.32rem; font-weight: 700; margin-top: 4px; font-family: monospace; color: var(--accent); }
+  .kpi-val.pos { color: var(--good); }
+  .kpi-val.neg { color: var(--bad); }
+</style>
+  <meta name="description" content="Use E-Commerce Pricing &amp; Profit Hub free online in your browser with Smart Daily Tools Hub — fast, private local processing, zero sign-up, and mobile-friendly design." />
+  <link rel="canonical" href="https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/ecommerce_profit_hub.html" />
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1 id="t-title">E-Commerce Pricing & Profit Hub</h1>
+      <p class="subtitle" id="t-sub">Calculate discounted price, fees, net profit, and target units instantly.</p>
+    </div>
+    <div class="row">
+      <select id="langSelect" aria-label="Language">
+        <option value="ar">Arabic (RTL)</option>
+        <option value="en">English (LTR)</option>
+        <option value="es">Español (LTR)</option>
+        <option value="fr">Français (LTR)</option>
+      </select>
+      <button class="btn-primary" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="h-inputs">Product & Cost Inputs</h2>
+      <div class="inputs-grid">
+        <div>
+          <label id="l-price" for="price">Base Selling Price</label>
+          <input type="number" id="price" step="0.01" min="0" value="60" style="width:100%;" />
+        </div>
+        <div>
+          <label id="l-disc" for="discount">Discount (%)</label>
+          <input type="number" id="discount" step="0.1" min="0" max="100" value="15" style="width:100%;" />
+        </div>
+        <div>
+          <label id="l-cogs" for="cogs">Product Cost</label>
+          <input type="number" id="cogs" step="0.01" min="0" value="20" style="width:100%;" />
+        </div>
+        <div>
+          <label id="l-ship" for="shipping">Shipping & Packaging / Unit</label>
+          <input type="number" id="shipping" step="0.01" min="0" value="5" style="width:100%;" />
+        </div>
+        <div>
+          <label id="l-fee" for="feePct">Platform / Payment Fee (%)</label>
+          <input type="number" id="feePct" step="0.1" min="0" max="100" value="4" style="width:100%;" />
+        </div>
+        <div>
+          <label id="l-target" for="targetProfit">Target Net Profit</label>
+          <input type="number" id="targetProfit" step="1" min="0" value="1000" style="width:100%;" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="h-results">Profitability & Margin Results</h2>
+      <div class="kpi-list">
+        <div class="kpi">
+          <div class="kpi-label" id="k-netPrice">Discounted Price</div>
+          <div class="kpi-val" id="v-netPrice">0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label" id="k-totalCost">Total Cost & Fees</div>
+          <div class="kpi-val" id="v-totalCost">0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label" id="k-profit">Net Profit / Unit</div>
+          <div class="kpi-val pos" id="v-profit">0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label" id="k-margin">Profit Margin</div>
+          <div class="kpi-val" id="v-margin">0.0%</div>
+        </div>
+        <div class="kpi" style="grid-column:1 / -1;">
+          <div class="kpi-label" id="k-units">Units Needed for Target Profit</div>
+          <div class="kpi-val" id="v-units">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const I18N = {
+    ar: {
+      dir: "rtl",
+      title: "E-Commerce Pricing & Profit Hub",
+      sub: "Calculate discounted price, fees, net profit, and target units instantly.",
+      reset: "Reset",
+      inputs: "Product & Cost Inputs",
+      price: "Base Selling Price",
+      disc: "Discount (%)",
+      cogs: "Product Cost",
+      ship: "Shipping & Packaging / Unit",
+      fee: "Platform / Payment Fee (%)",
+      target: "Target Net Profit",
+      results: "Profitability & Margin Results",
+      netPrice: "Discounted Price",
+      totalCost: "Total Cost & Fees",
+      profit: "Net Profit / Unit",
+      margin: "Profit Margin",
+      units: "Units Needed for Target Profit"
+    },
+    en: {
+      dir: "ltr",
+      title: "E-Commerce Pricing, Margin & Discount Hub",
+      sub: "Calculate discounted price, unit costs & fees, net profit per item, and target units.",
+      reset: "Reset",
+      inputs: "Product & Cost Inputs",
+      price: "Base Selling Price",
+      disc: "Discount (%)",
+      cogs: "Unit Product Cost (COGS)",
+      ship: "Shipping & Packaging / Unit",
+      fee: "Payment / Platform Fee (%)",
+      target: "Target Net Profit",
+      results: "Profitability & Margin Results",
+      netPrice: "Discounted Price",
+      totalCost: "Total Cost & Fees",
+      profit: "Net Profit / Unit",
+      margin: "Net Profit Margin",
+      units: "Units Needed for Target Profit"
+    },
+    es: {
+      dir: "ltr",
+      title: "Calculadora de Precios, Margen y Descuentos",
+      sub: "Calcula precio con descuento, costos, ganancia neta por unidad y unidades objetivo.",
+      reset: "Reiniciar",
+      inputs: "Datos del Producto y Costos",
+      price: "Precio Base de Venta",
+      disc: "Descuento (%)",
+      cogs: "Costo del Producto",
+      ship: "Envío y Empaque / Unidad",
+      fee: "Comisión de Pago / Plataforma (%)",
+      target: "Ganancia Neta Objetivo",
+      results: "Resultados de Rentabilidad",
+      netPrice: "Precio con Descuento",
+      totalCost: "Costo Total y Comisiones",
+      profit: "Ganancia Neta / Unidad",
+      margin: "Margen Neto",
+      units: "Unidades para Meta"
+    },
+    fr: {
+      dir: "ltr",
+      title: "Calculateur Prix, Marge et Remises E-Commerce",
+      sub: "Calculez le prix remisé, les coûts et frais, la marge nette et l'objectif d'unités.",
+      reset: "Réinitialiser",
+      inputs: "Paramètres Produit et Coûts",
+      price: "Prix de Vente de Base",
+      disc: "Remise (%)",
+      cogs: "Coût Unitaire Produit",
+      ship: "Livraison et Colisage / Unité",
+      fee: "Frais Paiement / Plateforme (%)",
+      target: "Bénéfice Net Cible",
+      results: "Résultats et Marge",
+      netPrice: "Prix Après Remise",
+      totalCost: "Coût Total et Frais",
+      profit: "Bénéfice Net / Unité",
+      margin: "Marge Nette",
+      units: "Unités pour Objectif"
+    }
+  };
+
+  let lang = "en";
+  if (!I18N[lang]) lang = "ar";
+
+  function applyLang() {
+    const d = I18N[lang] || I18N.ar;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = d.dir;
+    document.getElementById("langSelect").value = lang;
+    document.getElementById("t-title").textContent = d.title;
+    document.getElementById("t-sub").textContent = d.sub;
+    document.getElementById("btnReset").textContent = d.reset;
+    document.getElementById("h-inputs").textContent = d.inputs;
+    document.getElementById("l-price").textContent = d.price;
+    document.getElementById("l-disc").textContent = d.disc;
+    document.getElementById("l-cogs").textContent = d.cogs;
+    document.getElementById("l-ship").textContent = d.ship;
+    document.getElementById("l-fee").textContent = d.fee;
+    document.getElementById("l-target").textContent = d.target;
+    document.getElementById("h-results").textContent = d.results;
+    document.getElementById("k-netPrice").textContent = d.netPrice;
+    document.getElementById("k-totalCost").textContent = d.totalCost;
+    document.getElementById("k-profit").textContent = d.profit;
+    document.getElementById("k-margin").textContent = d.margin;
+    document.getElementById("k-units").textContent = d.units;
+  }
+
+  function calc() {
+    const price = Math.max(0, parseFloat(document.getElementById("price").value) || 0);
+    const disc = Math.min(100, Math.max(0, parseFloat(document.getElementById("discount").value) || 0));
+    const cogs = Math.max(0, parseFloat(document.getElementById("cogs").value) || 0);
+    const ship = Math.max(0, parseFloat(document.getElementById("shipping").value) || 0);
+    const feePct = Math.min(100, Math.max(0, parseFloat(document.getElementById("feePct").value) || 0));
+    const target = Math.max(0, parseFloat(document.getElementById("targetProfit").value) || 0);
+
+    const netPrice = price * (1 - disc / 100);
+    const feeAmt = netPrice * (feePct / 100);
+    const totalCost = cogs + ship + feeAmt;
+    const profit = netPrice - totalCost;
+    const margin = netPrice > 0 ? (profit / netPrice) * 100 : 0;
+    const units = profit > 0 ? Math.ceil(target / profit) : "-";
+
+    document.getElementById("v-netPrice").textContent = netPrice.toFixed(2);
+    document.getElementById("v-totalCost").textContent = totalCost.toFixed(2);
+
+    const pEl = document.getElementById("v-profit");
+    pEl.textContent = profit.toFixed(2);
+    pEl.className = "kpi-val " + (profit >= 0 ? "pos" : "neg");
+
+    document.getElementById("v-margin").textContent = margin.toFixed(1) + "%";
+    document.getElementById("v-units").textContent = String(units);
+  }
+
+  document.getElementById("langSelect").addEventListener("change", e => { lang = e.target.value; applyLang(); });
+  ["price", "discount", "cogs", "shipping", "feePct", "targetProfit"].forEach(id => {
+    document.getElementById(id).addEventListener("input", calc);
+  });
+  document.getElementById("btnReset").addEventListener("click", () => {
+    document.getElementById("price").value = 60;
+    document.getElementById("discount").value = 15;
+    document.getElementById("cogs").value = 20;
+    document.getElementById("shipping").value = 5;
+    document.getElementById("feePct").value = 4;
+    document.getElementById("targetProfit").value = 1000;
+    calc();
+  });
+
+  applyLang();
+  calc();
+})();
+</script>
+<!-- TOOL_SEO_AI_BLOCK_START -->
+<section dir="ltr" aria-label="Tool Guide & FAQ" style="max-width:960px;margin:28px auto 18px;padding:18px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(15,23,42,.55);color:#e2e8f0;font-family:inherit;line-height:1.75;text-align:left">
+  
+<!-- HUB_AD_BANNER_START -->
+<div id="hub-ad-banner" style="max-width:760px;margin:20px auto;display:flex;justify-content:center;align-items:center;min-height:50px;overflow:hidden;"></div>
+<!-- HUB_AD_BANNER_END -->
+<h2 style="margin:0 0 8px;font-size:1.1rem;color:#f8fafc">About This Tool</h2>
+  <p style="margin:0 0 14px;color:#cbd5e1">E-Commerce Pricing & Profit Hub runs directly in your browser quickly and easily with no installation or sign-up required.</p>
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#f8fafc">FAQ</h3>
+  <details style="margin-bottom:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">How do I use E-Commerce Pricing & Profit Hub?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Open the tool directly in your browser, enter your inputs, and get instant results ready to copy or export.</p>
+  </details>
+  <details style="margin-bottom:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.03)">
+    <summary style="cursor:pointer;font-weight:600;color:#f8fafc">Is E-Commerce Pricing & Profit Hub free and browser-based?</summary>
+    <p style="margin:6px 0 0;color:#cbd5e1">Yes, the tool runs directly in your browser with a fast, practical interface.</p>
+  </details>
+  <h3 style="margin:14px 0 8px;font-size:1rem;color:#f8fafc">Related Tools</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">
+    <a href="faceless_video_planner.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Faceless Video Planner</a>
+    <a href="finance_system.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Smart Personal Finance System</a>
+    <a href="fraction_ratio_quick_calc.html" style="display:inline-block;padding:7px 12px;border-radius:9px;background:rgba(56,189,248,.14);border:1px solid rgba(125,211,252,.35);color:#7dd3fc;text-decoration:none;font-size:.9rem;font-weight:500">Fraction & Ratio Quick Calc</a>
+  </div>
+</section>
+<script type="application/ld+json">
+{
+    "@context":  "https://schema.org",
+    "@type":  "WebApplication",
+    "name":  "E-Commerce Pricing \u0026 Profit Hub",
+    "description":  "E-Commerce Pricing \u0026 Profit Hub runs directly in your browser quickly and easily with no installation or sign-up required.",
+    "applicationCategory":  "UtilitiesApplication",
+    "operatingSystem":  "Any",
+    "isAccessibleForFree":  true,
+    "url":  "https://empty-snowflake-9ade.alkhalidcybergroup.workers.dev/tools/ecommerce_profit_hub.html"
+}
+</script>
+<!-- TOOL_SEO_AI_BLOCK_END -->
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "962bbbcfc1744749b418f09d2b45f323"}'></script><!-- End Cloudflare Web Analytics -->
+
+<!-- HUB_AD_NATIVE_START -->
+<div id="hub-ad-native" style="max-width:960px;margin:18px auto;padding:10px;border-radius:12px;text-align:center;">
+  <div id="container-6f55fdca76aeb6ffd72fef4678a4b74e"></div>
+</div>
+<!-- HUB_AD_NATIVE_END -->
+</body>
+</html>
+
